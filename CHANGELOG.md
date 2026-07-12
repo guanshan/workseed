@@ -4,6 +4,12 @@ All notable changes follow Keep a Changelog and Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-07-12
+
+### Fixed
+
+- Keep the release end-to-end version assertion scoped to the publish step.
+
 ## [0.1.3] - 2026-07-12
 
 ### Fixed

@@ -83,6 +83,7 @@ setup() { export REPO_ROOT="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)"; }
     [[ "$release" == *'actions/checkout@v7'* ]]
     [[ "$release" == *'sh dist/bootstrap.sh --version "$TAG" --yes'* ]]
     [[ "$release" == *'"$HOME/.local/bin/workseed" version'* ]]
+    [ "$(grep -c 'VERSION_VALUE=$(cat VERSION)' "$REPO_ROOT/.github/workflows/release.yml")" -eq 2 ]
 }
 
 @test "readmes use matching section order and pinned tag" {

@@ -17,7 +17,7 @@ The bootstrap path requires POSIX `sh`, HTTPS CA certificates, DNS/network acces
 ## Install
 
 ```sh
-WORKSEED_VERSION=v0.1.3
+WORKSEED_VERSION=v0.1.4
 curl -fL -o bootstrap.sh "https://github.com/guanshan/workseed/releases/download/${WORKSEED_VERSION}/bootstrap.sh"
 sh bootstrap.sh --version "${WORKSEED_VERSION}"
 ```

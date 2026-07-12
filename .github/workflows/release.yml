@@ -43,6 +43,7 @@ jobs:
         run: |
           set -euo pipefail
           TAG=${GITHUB_REF_NAME}
+          VERSION_VALUE=$(cat VERSION)
           prerelease=()
           [[ "$TAG" != *-* ]] || prerelease+=(--prerelease)
           gh release create "$TAG" dist/bootstrap.sh "dist/workseed-${TAG}.tar.gz" "dist/workseed-${TAG}.tar.gz.sha256" --generate-notes "${prerelease[@]}"
