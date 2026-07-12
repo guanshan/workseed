@@ -67,17 +67,17 @@ jobs:
       matrix:
         os: [macos-14, macos-15-intel]
     runs-on: ${{ matrix.os }}
-    env:
-      HOME: ${{ runner.temp }}/workseed-home
-      XDG_CONFIG_HOME: ${{ runner.temp }}/workseed-config
-      XDG_STATE_HOME: ${{ runner.temp }}/workseed-state
-      XDG_CACHE_HOME: ${{ runner.temp }}/workseed-cache
-      XDG_DATA_HOME: ${{ runner.temp }}/workseed-data
-      XDG_RUNTIME_DIR: ${{ runner.temp }}/workseed-runtime
     steps:
       - uses: actions/checkout@v7
       - name: Apply Node profile in isolated directories
         shell: bash
+        env:
+          HOME: ${{ runner.temp }}/workseed-home
+          XDG_CONFIG_HOME: ${{ runner.temp }}/workseed-config
+          XDG_STATE_HOME: ${{ runner.temp }}/workseed-state
+          XDG_CACHE_HOME: ${{ runner.temp }}/workseed-cache
+          XDG_DATA_HOME: ${{ runner.temp }}/workseed-data
+          XDG_RUNTIME_DIR: ${{ runner.temp }}/workseed-runtime
         run: |
           mkdir -p "$HOME" "$XDG_RUNTIME_DIR"
           ./workseed apply --profile node --yes
