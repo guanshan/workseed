@@ -25,6 +25,19 @@ setup() { export REPO_ROOT="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)"; }
     [[ "$ci" == *'actions/checkout@v7'* ]]
 }
 
+@test "ci applies the node profile on isolated Apple Silicon and Intel macOS runners" {
+    ci=$(cat "$REPO_ROOT/.github/workflows/ci.yml")
+    [[ "$ci" == *'macos-apply:'* ]]
+    [[ "$ci" == *'os: [macos-14, macos-15-intel]'* ]]
+    [[ "$ci" == *'HOME: ${{ runner.temp }}/workseed-home'* ]]
+    [[ "$ci" == *'XDG_DATA_HOME: ${{ runner.temp }}/workseed-data'* ]]
+    [ "$(grep -c './workseed apply --profile node --yes' "$REPO_ROOT/.github/workflows/ci.yml")" -eq 2 ]
+    [[ "$ci" == *'"$XDG_DATA_HOME/fnm/fnm" env --shell bash'* ]]
+    for command in 'fnm --version' 'node --version' 'npm --version' 'pnpm --version'; do
+        [[ "$ci" == *"$command"* ]]
+    done
+}
+
 @test "readmes expose matching verifiable repository badges and URLs" {
     for readme in README.md README.zh-CN.md; do
         content=$(cat "$REPO_ROOT/$readme")

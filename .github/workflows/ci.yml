@@ -61,6 +61,33 @@ jobs:
             /workseed/workseed plan --profile base
           '
 
+  macos-apply:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-14, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    env:
+      HOME: ${{ runner.temp }}/workseed-home
+      XDG_CONFIG_HOME: ${{ runner.temp }}/workseed-config
+      XDG_STATE_HOME: ${{ runner.temp }}/workseed-state
+      XDG_CACHE_HOME: ${{ runner.temp }}/workseed-cache
+      XDG_DATA_HOME: ${{ runner.temp }}/workseed-data
+      XDG_RUNTIME_DIR: ${{ runner.temp }}/workseed-runtime
+    steps:
+      - uses: actions/checkout@v7
+      - name: Apply Node profile in isolated directories
+        shell: bash
+        run: |
+          mkdir -p "$HOME" "$XDG_RUNTIME_DIR"
+          ./workseed apply --profile node --yes
+          eval "$("$XDG_DATA_HOME/fnm/fnm" env --shell bash)"
+          fnm --version
+          node --version
+          npm --version
+          pnpm --version
+          ./workseed apply --profile node --yes
+
   arm64:
     runs-on: ubuntu-24.04-arm
     env:
