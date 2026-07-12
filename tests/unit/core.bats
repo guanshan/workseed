@@ -17,6 +17,16 @@ setup() {
     [ "$output" = "$(cat "$REPO_ROOT/VERSION")" ]
 }
 
+@test "launcher resolves the installation symlink to its release root" {
+    mkdir -p "$HOME/.local/bin"
+    ln -s "$REPO_ROOT/workseed" "$HOME/.local/bin/workseed"
+
+    run "$HOME/.local/bin/workseed" version
+
+    [ "$status" -eq 0 ]
+    [ "$output" = "$(cat "$REPO_ROOT/VERSION")" ]
+}
+
 @test "unknown command is a usage error" {
     run "$REPO_ROOT/workseed" unknown
     [ "$status" -eq 2 ]

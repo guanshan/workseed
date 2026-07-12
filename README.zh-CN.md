@@ -17,7 +17,7 @@ bootstrap 入口需要 POSIX `sh`、HTTPS CA 证书、DNS 与网络连接，以�
 ## 安装
 
 ```sh
-WORKSEED_VERSION=v0.1.2
+WORKSEED_VERSION=v0.1.3
 curl -fL -o bootstrap.sh "https://github.com/guanshan/workseed/releases/download/${WORKSEED_VERSION}/bootstrap.sh"
 sh bootstrap.sh --version "${WORKSEED_VERSION}"
 ```

@@ -81,6 +81,8 @@ setup() { export REPO_ROOT="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)"; }
     [[ "$release" == *'sha256sum'* ]]
     [[ "$release" == *'VERSION'* ]]
     [[ "$release" == *'actions/checkout@v7'* ]]
+    [[ "$release" == *'sh dist/bootstrap.sh --version "$TAG" --yes'* ]]
+    [[ "$release" == *'"$HOME/.local/bin/workseed" version'* ]]
 }
 
 @test "readmes use matching section order and pinned tag" {

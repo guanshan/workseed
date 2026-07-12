@@ -4,6 +4,13 @@ All notable changes follow Keep a Changelog and Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-07-12
+
+### Fixed
+
+- Resolve the installed launcher symlink before locating Workseed runtime files.
+- Propagate bootstrap doctor and plan failures to the caller.
+
 ## [0.1.2] - 2026-07-12
 
 ### Fixed

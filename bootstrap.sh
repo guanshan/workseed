@@ -137,5 +137,5 @@ else
 fi
 ln -sfn "$DESTINATION/workseed" "$HOME/.local/bin/workseed.new"
 mv -f "$HOME/.local/bin/workseed.new" "$HOME/.local/bin/workseed"
-"$HOME/.local/bin/workseed" doctor
-"$HOME/.local/bin/workseed" plan
+"$HOME/.local/bin/workseed" doctor || exit $?
+"$HOME/.local/bin/workseed" plan || exit $?

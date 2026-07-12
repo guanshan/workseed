@@ -53,3 +53,8 @@ setup() {
     run grep -F 'REPOSITORY=${WORKSEED_REPOSITORY:-guanshan/workseed}' "$REPO_ROOT/bootstrap.sh"
     [ "$status" -eq 0 ]
 }
+
+@test "bootstrap propagates doctor and plan failures" {
+    grep -F '"$HOME/.local/bin/workseed" doctor || exit $?' "$REPO_ROOT/bootstrap.sh"
+    grep -F '"$HOME/.local/bin/workseed" plan || exit $?' "$REPO_ROOT/bootstrap.sh"
+}

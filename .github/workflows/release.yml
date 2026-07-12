@@ -48,3 +48,13 @@ jobs:
           gh release create "$TAG" dist/bootstrap.sh "dist/workseed-${TAG}.tar.gz" "dist/workseed-${TAG}.tar.gz.sha256" --generate-notes "${prerelease[@]}"
           curl -fLI "https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/bootstrap.sh"
           curl -fLI "https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/workseed-${TAG}.tar.gz"
+          export HOME="$RUNNER_TEMP/release-home"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/release-config"
+          export XDG_STATE_HOME="$RUNNER_TEMP/release-state"
+          export XDG_CACHE_HOME="$RUNNER_TEMP/release-cache"
+          export XDG_DATA_HOME="$RUNNER_TEMP/release-data"
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/release-runtime"
+          export WORKSEED_SKIP_PREREQUISITES=1
+          mkdir -p "$HOME" "$XDG_RUNTIME_DIR"
+          sh dist/bootstrap.sh --version "$TAG" --yes
+          [[ "$("$HOME/.local/bin/workseed" version)" == "$VERSION_VALUE" ]]

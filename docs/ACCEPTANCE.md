@@ -31,7 +31,7 @@
 
 ## 已执行结果
 
-- `make check`：ShellCheck、shfmt、分层、尺寸和 123 项 bats 测试通过。
+- `make check`：ShellCheck、shfmt、分层、尺寸和 125 项 bats 测试通过。
 - `scripts/dev/check-binary-assets.sh`：全部固定 Release 资产与 GitHub SHA-256 digest 通过。
 - YAML 解析：两个 workflow 与两个 Issue 表单通过。
 - 容器只读 smoke：Ubuntu 22.04/24.04、Debian 12/13、Fedora 43/44、Rocky Linux 9 通过。

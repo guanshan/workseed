@@ -1,6 +1,13 @@
 #!/bin/sh
 set -eu
-case $0 in */*) SCRIPT_DIR=${0%/*} ;; *) SCRIPT_DIR=. ;; esac
+SCRIPT=$0
+case $SCRIPT in */*) ;; *) SCRIPT=$(command -v "$SCRIPT") ;; esac
+while [ -L "$SCRIPT" ]; do
+    case $SCRIPT in */*) SCRIPT_DIR=${SCRIPT%/*} ;; *) SCRIPT_DIR=. ;; esac
+    LINK=$(readlink "$SCRIPT")
+    case $LINK in /*) SCRIPT=$LINK ;; *) SCRIPT=$SCRIPT_DIR/$LINK ;; esac
+done
+case $SCRIPT in */*) SCRIPT_DIR=${SCRIPT%/*} ;; *) SCRIPT_DIR=. ;; esac
 ROOT=$(CDPATH='' cd -- "$SCRIPT_DIR" && pwd)
 find_bash() {
     if [ "${WORKSEED_BASH+x}" = x ]; then candidates=$WORKSEED_BASH; else candidates='/opt/homebrew/bin/bash /usr/local/bin/bash /bin/bash bash'; fi
