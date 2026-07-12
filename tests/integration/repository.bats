@@ -34,6 +34,7 @@ setup() { export REPO_ROOT="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)"; }
     [ "$(grep -c 'brew install bash' "$REPO_ROOT/.github/workflows/ci.yml")" -eq 2 ]
     [ "$(grep -c './workseed apply --profile node --yes' "$REPO_ROOT/.github/workflows/ci.yml")" -eq 2 ]
     [[ "$ci" == *'"$XDG_DATA_HOME/fnm/fnm" env --shell bash'* ]]
+    [[ "$ci" == *'export PNPM_HOME="$XDG_DATA_HOME/pnpm"'* ]]
     for command in 'fnm --version' 'node --version' 'npm --version' 'pnpm --version'; do
         [[ "$ci" == *"$command"* ]]
     done

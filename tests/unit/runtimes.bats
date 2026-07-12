@@ -38,6 +38,24 @@ setup() {
     [ "$(cat "$BATS_TEST_TMPDIR/order")" = $'fnm\nnode\npnpm:standalone' ]
 }
 
+@test "system Node does not replace an fnm-managed LTS" {
+    printf '#!/bin/sh\ncase "$1" in current) echo system;; esac\n' >"$BATS_TEST_TMPDIR/mock/fnm"
+    printf '#!/bin/sh\nexit 0\n' >"$BATS_TEST_TMPDIR/mock/node"
+    printf '#!/bin/sh\nexit 0\n' >"$BATS_TEST_TMPDIR/mock/pnpm"
+    chmod +x "$BATS_TEST_TMPDIR/mock/fnm" "$BATS_TEST_TMPDIR/mock/node" "$BATS_TEST_TMPDIR/mock/pnpm"
+    ws_runtime_fnm_lts() { printf 'managed-lts'; }
+    export -f ws_runtime_fnm_lts
+
+    run ws_node_apply auto macos arm64
+
+    [ "$status" -eq 0 ]
+    [[ "$output" == *managed-lts* ]]
+}
+
+@test "macOS fnm source uses the managed runtime installer" {
+    [ "$(awk -F '\t' '$1 == "fnm" {print $4}' "$REPO_ROOT/manifests/tools.tsv")" = runtime:fnm ]
+}
+
 @test "intel mac auto pnpm method uses npm" {
     export WORKSEED_FORCE_MISSING=pnpm,corepack
     printf '#!/bin/sh\nexit 0\n' >"$BATS_TEST_TMPDIR/mock/fnm"

@@ -7,6 +7,13 @@ ws_node_has() {
     command -v "$1" >/dev/null 2>&1
 }
 
+ws_node_has_managed_node() {
+    local current
+    ws_node_has fnm || return 1
+    current=$(fnm current 2>/dev/null) || return 1
+    [[ -n $current && $current != system && $current != none ]]
+}
+
 ws_node_apply() {
     local method=${1:-auto} platform=${2:-$WORKSEED_PLATFORM} arch=${3:-$WORKSEED_ARCH}
     if ! ws_node_has fnm; then
@@ -16,7 +23,7 @@ ws_node_apply() {
             return 1
         fi
     fi
-    if ! ws_node_has node; then ws_runtime_fnm_lts || return 1; fi
+    if ! ws_node_has_managed_node; then ws_runtime_fnm_lts || return 1; fi
     if ! ws_node_has pnpm; then
         if [[ $method == auto ]]; then
             if [[ $platform == macos && $arch == x86_64 ]]; then method=npm; else method=standalone; fi

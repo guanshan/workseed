@@ -34,7 +34,7 @@ procs	shell	procs	procs	binary:procs	binary:procs	shell	auto	-
 hyperfine	shell	hyperfine	hyperfine	hyperfine	hyperfine	shell	auto	-
 tmux	shell	tmux	tmux	tmux	tmux	shell	auto	-
 tlrc	shell	tldr	tlrc	binary:tlrc	binary:tlrc	shell	auto	-
-fnm	node	fnm	fnm	runtime:fnm	runtime:fnm	node	auto	-
+fnm	node	fnm	runtime:fnm	runtime:fnm	runtime:fnm	node	auto	-
 node	node	node	runtime:fnm-lts	runtime:fnm-lts	runtime:fnm-lts	node	auto	fnm
 npm	node	npm	bundled:node	bundled:node	bundled:node	node	auto	node
 pnpm	node	pnpm	runtime:pnpm	runtime:pnpm	runtime:pnpm	node	auto	node

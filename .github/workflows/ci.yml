@@ -29,7 +29,9 @@ jobs:
             curl -fsSL "https://github.com/mvdan/sh/releases/download/v${SHFMT_VERSION}/shfmt_v${SHFMT_VERSION}_linux_amd64" -o "$RUNNER_TEMP/shfmt"
             echo "${SHFMT_LINUX_AMD64_SHA256}  $RUNNER_TEMP/shfmt" | sha256sum -c -
           else
-            brew untap aws/tap >/dev/null 2>&1 || true
+            while IFS= read -r tap; do
+              case "$tap" in homebrew/*) ;; *) brew untap "$tap" >/dev/null 2>&1 || true ;; esac
+            done < <(brew tap)
             brew install bash shellcheck shfmt ripgrep
             ln -s "$(brew --prefix)/bin/shfmt" "$RUNNER_TEMP/shfmt"
           fi
@@ -80,11 +82,15 @@ jobs:
           XDG_RUNTIME_DIR: ${{ runner.temp }}/workseed-runtime
         run: |
           mkdir -p "$HOME" "$XDG_RUNTIME_DIR"
-          brew untap aws/tap >/dev/null 2>&1 || true
+          while IFS= read -r tap; do
+            case "$tap" in homebrew/*) ;; *) brew untap "$tap" >/dev/null 2>&1 || true ;; esac
+          done < <(brew tap)
           brew install bash
           export PATH="$(brew --prefix)/bin:$PATH"
           ./workseed apply --profile node --yes
           eval "$("$XDG_DATA_HOME/fnm/fnm" env --shell bash)"
+          export PNPM_HOME="$XDG_DATA_HOME/pnpm"
+          export PATH="$PNPM_HOME:$PATH"
           fnm --version
           node --version
           npm --version
