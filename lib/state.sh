@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+ws_state_root() { printf '%s/workseed\n' "${XDG_STATE_HOME:-$HOME/.local/state}"; }
+ws_state_run_create() {
+    WORKSEED_RUN_ID=$(date -u +%Y%m%dT%H%M%SZ)-$$
+    WORKSEED_RUN_DIR=$(ws_state_root)/runs/$WORKSEED_RUN_ID
+    mkdir -p "$WORKSEED_RUN_DIR/backups"
+    : >"$WORKSEED_RUN_DIR/plan.tsv"
+    : >"$WORKSEED_RUN_DIR/result.tsv"
+    : >"$WORKSEED_RUN_DIR/checksums.tsv"
+    export WORKSEED_RUN_ID WORKSEED_RUN_DIR
+}
+
+ws_state_checksum() {
+    if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | awk '{print $1}'; else shasum -a 256 "$1" | awk '{print $1}'; fi
+}
+
+ws_state_path_key() {
+    if command -v sha256sum >/dev/null 2>&1; then
+        printf '%s' "$1" | sha256sum | awk '{print $1}'
+    else
+        printf '%s' "$1" | shasum -a 256 | awk '{print $1}'
+    fi
+}
+
+ws_state_backup() {
+    local target=$1 key backup before
+    key=$(ws_state_path_key "$target")
+    backup=$WORKSEED_RUN_DIR/backups/$key
+    if [[ -e $target || -L $target ]]; then
+        cp -a "$target" "$backup"
+        before=$(ws_state_checksum "$target")
+    else
+        before=absent
+        : >"$backup.absent"
+    fi
+    printf '%s\t%s\t%s\t\n' "$target" "$backup" "$before" >>"$WORKSEED_RUN_DIR/checksums.tsv"
+}
+
+ws_state_record_after() {
+    local target=$1 after tmp
+    after=$(ws_state_checksum "$target")
+    tmp=$WORKSEED_RUN_DIR/checksums.tsv.tmp
+    awk -F '\t' -v OFS='\t' -v t="$target" -v a="$after" '$1==t{$4=a}1' "$WORKSEED_RUN_DIR/checksums.tsv" >"$tmp"
+    mv "$tmp" "$WORKSEED_RUN_DIR/checksums.tsv"
+}
+
+ws_state_latest_run() {
+    local root
+    root=$(ws_state_root)/runs
+    [[ -d $root ]] || return 1
+    find "$root" -mindepth 1 -maxdepth 1 -type d | sort | tail -n 1
+}

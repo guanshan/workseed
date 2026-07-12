@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+env:
+  BATS_VERSION: 1.12.0
+  SHFMT_VERSION: 3.13.1
+  SHFMT_LINUX_AMD64_SHA256: fb096c5d1ac6beabbdbaa2874d025badb03ee07929f0c9ff67563ce8c75398b1
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04, macos-14, macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install test tools
+        shell: bash
+        run: |
+          git clone --depth 1 --branch "v${BATS_VERSION}" https://github.com/bats-core/bats-core.git "$RUNNER_TEMP/bats"
+          echo "$RUNNER_TEMP/bats/bin" >> "$GITHUB_PATH"
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            sudo apt-get update
+            sudo apt-get install -y shellcheck ripgrep
+            curl -fsSL "https://github.com/mvdan/sh/releases/download/v${SHFMT_VERSION}/shfmt_v${SHFMT_VERSION}_linux_amd64" -o "$RUNNER_TEMP/shfmt"
+            echo "${SHFMT_LINUX_AMD64_SHA256}  $RUNNER_TEMP/shfmt" | sha256sum -c -
+          else
+            brew install bash shellcheck shfmt ripgrep
+            ln -s "$(brew --prefix)/bin/shfmt" "$RUNNER_TEMP/shfmt"
+          fi
+          chmod +x "$RUNNER_TEMP/shfmt"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - run: make check
+      - name: Smoke test actual runner platform
+        run: |
+          ./workseed doctor
+          ./workseed plan --profile personal
+      - name: Verify official binary assets and digests
+        if: matrix.os == 'ubuntu-24.04'
+        run: scripts/dev/check-binary-assets.sh
+
+  containers:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [debian:12, debian:13, fedora:43, fedora:44, rockylinux:9]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Platform smoke test
+        run: |
+          docker run --rm -v "$PWD:/workseed:ro" "${{ matrix.image }}" /bin/bash -c '
+            if command -v apt-get >/dev/null; then apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y curl ca-certificates;
+            else dnf install -y ca-certificates; command -v curl >/dev/null || dnf install -y wget; fi
+            /workseed/workseed doctor
+            /workseed/workseed plan --profile base
+          '
+
+  arm64:
+    runs-on: ubuntu-24.04-arm
+    env:
+      BATS_VERSION: 1.12.0
+      SHFMT_VERSION: 3.13.1
+      SHFMT_SHA256: 32d92acaa5cd8abb29fc49dac123dc412442d5713967819d8af2c29f1b3857c7
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install test tools
+        run: |
+          git clone --depth 1 --branch "v${BATS_VERSION}" https://github.com/bats-core/bats-core.git "$RUNNER_TEMP/bats"
+          echo "$RUNNER_TEMP/bats/bin" >> "$GITHUB_PATH"
+          sudo apt-get update
+          sudo apt-get install -y shellcheck ripgrep
+          curl -fsSL "https://github.com/mvdan/sh/releases/download/v${SHFMT_VERSION}/shfmt_v${SHFMT_VERSION}_linux_arm64" -o "$RUNNER_TEMP/shfmt"
+          echo "${SHFMT_SHA256}  $RUNNER_TEMP/shfmt" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/shfmt"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - run: make check
+      - name: Smoke test ARM64 binary assets
+        env:
+          WORKSEED_ROOT: ${{ github.workspace }}
+          XDG_CACHE_HOME: ${{ runner.temp }}/workseed-cache
+          HOME: ${{ runner.temp }}/workseed-home
+        run: |
+          mkdir -p "$HOME"
+          source lib/output.sh
+          source adapters/binary_release.sh
+          for tool in eza git-delta duf dust procs shfmt yq tlrc bun; do
+            ws_binary_release_install "$tool" linux arm64
+          done
+          "$HOME/.local/bin/eza" --version
+          "$HOME/.local/bin/delta" --version
+          "$HOME/.local/bin/duf" --version
+          "$HOME/.local/bin/dust" --version
+          "$HOME/.local/bin/procs" --version
+          "$HOME/.local/bin/shfmt" --version
+          "$HOME/.local/bin/yq" --version
+          "$HOME/.local/bin/tldr" --version
+          "$HOME/.local/bin/bun" --version

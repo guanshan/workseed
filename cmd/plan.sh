@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# shellcheck disable=SC2034 # Argument globals are consumed by apply/restore modules.
+ws_plan_cmd_parse() {
+    local mode=$1
+    shift
+    WORKSEED_ARG_PROFILE='' WORKSEED_ARG_CONFIG='' WORKSEED_ARG_JSON=0 WORKSEED_ARG_YES=0 WORKSEED_ARG_RUN=''
+    while (($#)); do
+        case "$1" in
+            --profile | --config | --run)
+                (($# >= 2)) || ws_error_usage "$1 requires a value"
+                case "$mode:$1" in plan:--profile | plan:--config | apply:--profile | apply:--config | restore:--run) ;; *) ws_error_usage "$1 is not valid for $mode" ;; esac
+                printf -v "WORKSEED_ARG_${1#--}" '%s' "$2" 2>/dev/null || true
+                case "$1" in --profile) WORKSEED_ARG_PROFILE=$2 ;; --config) WORKSEED_ARG_CONFIG=$2 ;; --run) WORKSEED_ARG_RUN=$2 ;; esac
+                shift
+                ;;
+            --json)
+                [[ $mode == plan ]] || ws_error_usage "--json is not valid for $mode"
+                WORKSEED_ARG_JSON=1
+                ;;
+            --yes)
+                [[ $mode == apply || $mode == restore ]] || ws_error_usage "--yes is not valid for $mode"
+                WORKSEED_ARG_YES=1
+                ;;
+            *) ws_error_usage "unknown option: $1" ;;
+        esac
+        shift
+    done
+}
+
+ws_plan_cmd_prepare() {
+    ws_config_load "$WORKSEED_ARG_CONFIG" || ws_error_usage "invalid configuration"
+    ws_platform_detect
+    if [[ $WORKSEED_PLATFORM == unknown || $WORKSEED_ARCH == unknown || ($WORKSEED_PLATFORM == linux && $WORKSEED_DISTRO == unknown) ]] || ! ws_platform_supported; then
+        ws_error_blocked "unsupported or unidentified platform"
+        return 3
+    fi
+    local profiles=${WORKSEED_ARG_PROFILE:-$WORKSEED_CONFIG_PROFILES}
+    WORKSEED_PLAN=$(ws_plan_generate "$profiles") || ws_error_usage "invalid profile or tool"
+    if [[ $profiles == *shell* ]]; then WORKSEED_PLAN+=$'\n'"$(ws_shell_config_plan)"; fi
+    WORKSEED_PLAN+=$'\n'"$(ws_vim_config_plan)"
+    WORKSEED_PLAN+=$'\n'"$(ws_git_config_plan)"
+    WORKSEED_PLAN_BLOCKED=0
+    grep -q '^blocked' <<<"$WORKSEED_PLAN" && WORKSEED_PLAN_BLOCKED=1
+    if [[ ${WORKSEED_SKIP_PREREQUISITES:-0} != 1 ]]; then
+        local reason
+        if ! reason=$(ws_prerequisites_check "$WORKSEED_PLAN"); then
+            WORKSEED_PLAN+=$'\n'"blocked"$'\t'"prerequisites"$'\t'"refuse"$'\t'"-"$'\t'"no"$'\t'"BLOCKED $reason"
+            WORKSEED_PLAN_BLOCKED=1
+        fi
+    fi
+}
+
+ws_plan_cmd_json() {
+    local first=1 status tool action source sudo _note
+    printf '{"actions":['
+    while IFS=$'\t' read -r status tool action source sudo _note; do
+        ((first)) || printf ','
+        first=0
+        printf '{"status":"%s","target":"%s","action":"%s","source":"%s","sudo":%s}' \
+            "$(ws_output_json_escape "$status")" "$(ws_output_json_escape "$tool")" "$(ws_output_json_escape "$action")" "$(ws_output_json_escape "$source")" \
+            "$([[ $sudo == yes ]] && echo true || echo false)"
+    done <<<"$WORKSEED_PLAN"
+    printf ']}\n'
+}
+
+ws_plan_cmd_run() {
+    ws_plan_cmd_parse plan "$@"
+    ws_plan_cmd_prepare || return $?
+    if ((WORKSEED_ARG_JSON)); then
+        ws_plan_cmd_json
+    else
+        printf 'STATUS\tTARGET\tACTION\tSOURCE\tSUDO\tNOTE\n'
+        printf '%s\n' "$WORKSEED_PLAN"
+    fi
+    ((WORKSEED_PLAN_BLOCKED == 0)) || return 3
+}

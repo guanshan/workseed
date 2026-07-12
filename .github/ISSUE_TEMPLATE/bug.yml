@@ -1,0 +1,24 @@
+name: Bug report
+description: Report reproducible Workseed behavior with redacted diagnostics.
+title: "bug: "
+labels: [bug]
+body:
+  - type: input
+    id: os
+    attributes: {label: Operating system and version}
+    validations: {required: true}
+  - type: input
+    id: architecture
+    attributes: {label: CPU architecture}
+    validations: {required: true}
+  - type: dropdown
+    id: command
+    attributes: {label: Run mode, options: [doctor, plan, apply, restore, bootstrap]}
+    validations: {required: true}
+  - type: textarea
+    id: reproduce
+    attributes: {label: Reproduction steps}
+    validations: {required: true}
+  - type: textarea
+    id: logs
+    attributes: {label: Redacted output, description: Remove tokens, credentials, private keys, user data, and environment dumps.}

@@ -1,0 +1,56 @@
+#!/usr/bin/env bats
+
+setup() { export REPO_ROOT="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)"; }
+
+@test "repository has required collaboration files" {
+    for path in AGENTS.md CLAUDE.md LICENSE README.md README.zh-CN.md CONTRIBUTING.md SECURITY.md CHANGELOG.md .github/ISSUE_TEMPLATE/bug.yml .github/ISSUE_TEMPLATE/feature.yml .github/pull_request_template.md; do
+        [ -e "$REPO_ROOT/$path" ]
+    done
+    [ -L "$REPO_ROOT/CLAUDE.md" ]
+}
+
+@test "ci pins bats and covers requested systems" {
+    ci=$(cat "$REPO_ROOT/.github/workflows/ci.yml")
+    [[ "$ci" == *'BATS_VERSION: 1.12.0'* ]]
+    [[ "$ci" == *'macos-14'* ]]
+    [[ "$ci" == *'macos-15-intel'* ]]
+    [[ "$ci" == *'ubuntu-22.04'* ]]
+    [[ "$ci" == *'debian:12'* ]]
+    [[ "$ci" == *'fedora:'* ]]
+    [[ "$ci" == *'rockylinux:9'* ]]
+    [[ "$ci" == *'ubuntu-24.04-arm'* ]]
+    [[ "$ci" == *'check-binary-assets.sh'* ]]
+    [[ "$ci" == *'ripgrep'* ]]
+}
+
+@test "original specification accepts the implemented JSON command surface" {
+    spec=$(cat "$REPO_ROOT/docs/specs/workseed-design.md")
+    [[ "$spec" == *'workseed doctor [--json]'* ]]
+    [[ "$spec" == *'workseed plan [--profile <names>] [--config <path>] [--json]'* ]]
+    [[ "$spec" == *'仅 `doctor` 和 `plan` 接受 `--json`'* ]]
+    [[ "$spec" != *'P0 不暴露可用的 `--json`'* ]]
+    [[ "$spec" != *'P1 再加入稳定 JSON 输出'* ]]
+}
+
+@test "release names all required assets and validates version" {
+    release=$(cat "$REPO_ROOT/.github/workflows/release.yml")
+    [[ "$release" == *'bootstrap.sh'* ]]
+    [[ "$release" == *'workseed-${TAG}.tar.gz'* ]]
+    [[ "$release" == *'sha256sum'* ]]
+    [[ "$release" == *'VERSION'* ]]
+}
+
+@test "readmes use matching section order and pinned tag" {
+    run grep -F 'v0.1.0' "$REPO_ROOT/README.md"
+    [ "$status" -eq 0 ]
+    run grep -F 'v0.1.0' "$REPO_ROOT/README.zh-CN.md"
+    [ "$status" -eq 0 ]
+    [ "$(grep '^## ' "$REPO_ROOT/README.md" | wc -l)" -eq "$(grep '^## ' "$REPO_ROOT/README.zh-CN.md" | wc -l)" ]
+}
+
+@test "contributing guide documents the Fedora support maintenance point" {
+    run grep -F 'Fedora 43 and 44' "$REPO_ROOT/CONTRIBUTING.md"
+    [ "$status" -eq 0 ]
+    run grep -F 'lib/platform.sh' "$REPO_ROOT/CONTRIBUTING.md"
+    [ "$status" -eq 0 ]
+}

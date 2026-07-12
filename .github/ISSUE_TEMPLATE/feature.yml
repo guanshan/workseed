@@ -1,0 +1,16 @@
+name: Feature request
+description: Suggest a focused Workseed capability.
+title: "feat: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes: {label: Problem and intended outcome}
+    validations: {required: true}
+  - type: input
+    id: platforms
+    attributes: {label: Affected operating systems and architectures}
+    validations: {required: true}
+  - type: textarea
+    id: security
+    attributes: {label: Installation source and security implications}

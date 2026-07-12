@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+case $0 in */*) SCRIPT_DIR=${0%/*} ;; *) SCRIPT_DIR=. ;; esac
+ROOT=$(CDPATH='' cd -- "$SCRIPT_DIR" && pwd)
+find_bash() {
+    if [ "${WORKSEED_BASH+x}" = x ]; then candidates=$WORKSEED_BASH; else candidates='/opt/homebrew/bin/bash /usr/local/bin/bash /bin/bash bash'; fi
+    for candidate in $candidates; do
+        [ -n "$candidate" ] || continue
+        if command -v "$candidate" >/dev/null 2>&1 && "$candidate" -c '((BASH_VERSINFO[0] > 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] >= 4)))' 2>/dev/null; then
+            printf '%s\n' "$candidate"
+            return 0
+        fi
+    done
+    return 1
+}
+BASH_BIN=$(find_bash) || {
+    echo "BLOCKED Bash 4.4+ is required. Run bootstrap.sh to prepare it." >&2
+    exit 3
+}
+exec "$BASH_BIN" "$ROOT/cmd/main.sh" "$@"
