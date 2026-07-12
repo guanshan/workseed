@@ -4,7 +4,7 @@ export PATH
 FNM_DIR=${XDG_DATA_HOME:-$HOME/.local/share}/fnm
 PNPM_HOME=${XDG_DATA_HOME:-$HOME/.local/share}/pnpm
 case ":$PATH:" in *":$FNM_DIR:"*) ;; *) PATH="$FNM_DIR:$PATH" ;; esac
-case ":$PATH:" in *":$PNPM_HOME:"*) ;; *) PATH="$PNPM_HOME:$PATH" ;; esac
+case ":$PATH:" in *":$PNPM_HOME/bin:"*) ;; *) PATH="$PNPM_HOME/bin:$PATH" ;; esac
 export FNM_DIR PNPM_HOME PATH
 if [ -n "${BASH_VERSION:-}" ]; then
     WORKSEED_SHELL=bash

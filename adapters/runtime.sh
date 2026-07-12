@@ -22,7 +22,7 @@ ws_runtime_install_fnm() {
     FNM_DIR=${XDG_DATA_HOME:-$HOME/.local/share}/fnm
     export FNM_DIR
     ws_runtime_run_installer fnm https://fnm.vercel.app/install \
-        --skip-shell --install-dir "$FNM_DIR" || return 1
+        --skip-shell --force-no-brew --install-dir "$FNM_DIR" || return 1
     PATH=$FNM_DIR:$PATH
     export PATH
 }
@@ -46,7 +46,7 @@ ws_runtime_install_pnpm() {
         ENV=$temporary SHELL=/bin/sh PNPM_HOME=$PNPM_HOME \
             ws_runtime_run_installer pnpm https://get.pnpm.io/install.sh
         rm -f "$temporary"
-        PATH=$PNPM_HOME:$PATH
+        PATH=$PNPM_HOME/bin:$PATH
         export PNPM_HOME PATH
     fi
 }

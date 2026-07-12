@@ -21,6 +21,21 @@ setup() {
 
     [ "$status" -eq 0 ]
     [[ "$output" == *$'--install-dir\n'"$XDG_DATA_HOME/fnm"* ]]
+    [[ "$output" == *--force-no-brew* ]]
+}
+
+@test "pnpm standalone adds its bin directory to PATH" {
+    ws_runtime_run_installer() { :; }
+    ws_runtime_test_pnpm_path() {
+        ws_runtime_install_pnpm standalone
+        printf '%s\n' "$PATH"
+    }
+    export -f ws_runtime_run_installer ws_runtime_test_pnpm_path
+
+    run ws_runtime_test_pnpm_path
+
+    [ "$status" -eq 0 ]
+    [[ "$output" == "${XDG_DATA_HOME:-$HOME/.local/share}/pnpm/bin:"* ]]
 }
 
 @test "node step installs fnm before lts and pnpm" {
@@ -107,6 +122,7 @@ setup() {
 @test "managed shell template adds fnm and pnpm homes" {
     grep -F 'FNM_DIR=' "$REPO_ROOT/templates/shell/common.sh"
     grep -F 'PNPM_HOME=' "$REPO_ROOT/templates/shell/common.sh"
+    grep -F 'PATH="$PNPM_HOME/bin:$PATH"' "$REPO_ROOT/templates/shell/common.sh"
 }
 
 @test "fnm failure skips dependent node and pnpm" {
