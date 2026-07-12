@@ -33,6 +33,7 @@ setup() { export REPO_ROOT="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)"; }
     [[ "$ci" == *'XDG_DATA_HOME: ${{ runner.temp }}/workseed-data'* ]]
     [ "$(grep -c 'brew install bash' "$REPO_ROOT/.github/workflows/ci.yml")" -eq 2 ]
     [ "$(grep -c './workseed apply --profile node --yes' "$REPO_ROOT/.github/workflows/ci.yml")" -eq 2 ]
+    [[ "$ci" == *'export PATH="$XDG_DATA_HOME/fnm:$PATH"'* ]]
     [[ "$ci" == *'"$XDG_DATA_HOME/fnm/fnm" env --shell bash'* ]]
     [[ "$ci" == *'export PNPM_HOME="$XDG_DATA_HOME/pnpm"'* ]]
     [[ "$ci" == *'export PATH="$PNPM_HOME/bin:$PATH"'* ]]

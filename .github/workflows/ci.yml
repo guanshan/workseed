@@ -90,6 +90,7 @@ jobs:
           brew install bash
           export PATH="$(brew --prefix)/bin:$PATH"
           ./workseed apply --profile node --yes
+          export PATH="$XDG_DATA_HOME/fnm:$PATH"
           eval "$("$XDG_DATA_HOME/fnm/fnm" env --shell bash)"
           export PNPM_HOME="$XDG_DATA_HOME/pnpm"
           export PATH="$PNPM_HOME/bin:$PATH"
