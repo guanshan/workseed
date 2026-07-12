@@ -80,6 +80,9 @@ jobs:
           XDG_RUNTIME_DIR: ${{ runner.temp }}/workseed-runtime
         run: |
           mkdir -p "$HOME" "$XDG_RUNTIME_DIR"
+          brew untap aws/tap >/dev/null 2>&1 || true
+          brew install bash
+          export PATH="$(brew --prefix)/bin:$PATH"
           ./workseed apply --profile node --yes
           eval "$("$XDG_DATA_HOME/fnm/fnm" env --shell bash)"
           fnm --version
