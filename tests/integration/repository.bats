@@ -9,6 +9,11 @@ setup() { export REPO_ROOT="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)"; }
     [ -L "$REPO_ROOT/CLAUDE.md" ]
 }
 
+@test "published documentation has no stale repository coordinate" {
+    run rg -n 'gaussguan/workseed' "$REPO_ROOT" --glob '!.git/**' --glob '!docs/superpowers/**' --glob '!tests/**'
+    [ "$status" -eq 1 ]
+}
+
 @test "ci pins bats and covers requested systems" {
     ci=$(cat "$REPO_ROOT/.github/workflows/ci.yml")
     [[ "$ci" == *'BATS_VERSION: 1.12.0'* ]]

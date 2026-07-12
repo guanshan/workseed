@@ -2,8 +2,8 @@
 
 > 状态：三轮评审通过（2026-07-11），可进入实现  
 > 日期：2026-07-11  
-> 目标仓库：`gaussguan/workseed`  
-> Git 地址：`git@github.com:gaussguan/workseed.git`
+> 目标仓库：`guanshan/workseed`
+> Git 地址：`git@github.com:guanshan/workseed.git`
 
 ## 1. 项目定义
 
@@ -145,7 +145,7 @@ bootstrap 不读取 `main` 分支归档，也不通过 GitHub API 拼接未经�
 ```bash
 WORKSEED_VERSION=v0.1.0
 curl -fL -o bootstrap.sh \
-  "https://github.com/gaussguan/workseed/releases/download/${WORKSEED_VERSION}/bootstrap.sh"
+  "https://github.com/guanshan/workseed/releases/download/${WORKSEED_VERSION}/bootstrap.sh"
 sh bootstrap.sh --version "${WORKSEED_VERSION}"
 ```
 
@@ -154,7 +154,7 @@ sh bootstrap.sh --version "${WORKSEED_VERSION}"
 已有 Git 时可以直接克隆，不要求 Make：
 
 ```bash
-git clone https://github.com/gaussguan/workseed.git
+git clone https://github.com/guanshan/workseed.git
 cd workseed
 ./workseed doctor
 ./workseed plan

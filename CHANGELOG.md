@@ -4,6 +4,12 @@ All notable changes follow Keep a Changelog and Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-07-12
+
+### Fixed
+
+- Download bootstrap release assets from the published `guanshan/workseed` repository.
+
 ## [0.1.1] - 2026-07-12
 
 ### Added

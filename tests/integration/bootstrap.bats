@@ -48,3 +48,8 @@ setup() {
     ! grep -F 'rm -rf "$DESTINATION"' "$REPO_ROOT/bootstrap.sh"
     grep -F '[ -x "$DESTINATION/workseed" ]' "$REPO_ROOT/bootstrap.sh"
 }
+
+@test "bootstrap defaults to the published GitHub repository" {
+    run grep -F 'REPOSITORY=${WORKSEED_REPOSITORY:-guanshan/workseed}' "$REPO_ROOT/bootstrap.sh"
+    [ "$status" -eq 0 ]
+}

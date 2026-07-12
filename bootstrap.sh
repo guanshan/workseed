@@ -3,7 +3,7 @@ set -eu
 
 VERSION=
 YES=0
-REPOSITORY=${WORKSEED_REPOSITORY:-gaussguan/workseed}
+REPOSITORY=${WORKSEED_REPOSITORY:-guanshan/workseed}
 while [ "$#" -gt 0 ]; do
     case $1 in
         --version)
