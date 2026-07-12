@@ -29,7 +29,7 @@ ws_docker_repo_apt() {
     local distro=$1 keyring=/etc/apt/keyrings/docker.asc list=/etc/apt/sources.list.d/docker.list arch codename temporary
     [[ -f $list && -f $keyring ]] && return 0
     arch=$(dpkg --print-architecture)
-    codename=$(ws_docker_repo_codename) || return 1
+    codename=$(ws_docker_repo_codename "${WORKSEED_OS_RELEASE:-/etc/os-release}") || return 1
     temporary=$(mktemp -d)
     curl -fsSL "https://download.docker.com/linux/$distro/gpg" -o "$temporary/docker.asc" || {
         rm -rf "$temporary"

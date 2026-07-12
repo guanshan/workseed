@@ -22,7 +22,7 @@ setup() {
 
 @test "binary install atomically installs verified file" {
     printf '#!/bin/sh\nexit 0\n' >"$BATS_TEST_TMPDIR/asset"
-    sum=$(sha256sum "$BATS_TEST_TMPDIR/asset" | awk '{print $1}')
+    sum=$(ws_binary_checksum "$BATS_TEST_TMPDIR/asset")
     run ws_binary_install_file demo "$BATS_TEST_TMPDIR/asset" "$sum" "$HOME/bin/demo"
     [ "$status" -eq 0 ]
     [ -x "$HOME/bin/demo" ]

@@ -9,14 +9,15 @@ setup() {
     export XDG_DATA_HOME="$HOME/.local/share"
     export XDG_RUNTIME_DIR="$BATS_TEST_TMPDIR/runtime"
     mkdir -p "$HOME" "$XDG_RUNTIME_DIR"
+    source "$REPO_ROOT/adapters/binary.sh"
 }
 
 @test "duplicate shell marker blocks refuse modification" {
     printf '# >>> workseed >>>\n# <<< workseed <<<\n# >>> workseed >>>\n# <<< workseed <<<\n' >"$HOME/.bashrc"
-    before=$(sha256sum "$HOME/.bashrc")
+    before=$(ws_binary_checksum "$HOME/.bashrc")
     run env WORKSEED_TEST_MODE=1 "$REPO_ROOT/workseed" apply --profile shell --yes
     [ "$status" -eq 3 ]
-    [ "$(sha256sum "$HOME/.bashrc")" = "$before" ]
+    [ "$(ws_binary_checksum "$HOME/.bashrc")" = "$before" ]
 }
 
 @test "apply backs up rc and restore returns original content" {

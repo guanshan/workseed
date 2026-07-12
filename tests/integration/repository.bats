@@ -21,6 +21,26 @@ setup() { export REPO_ROOT="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)"; }
     [[ "$ci" == *'ubuntu-24.04-arm'* ]]
     [[ "$ci" == *'check-binary-assets.sh'* ]]
     [[ "$ci" == *'ripgrep'* ]]
+    [[ "$ci" != *'actions/checkout@v4'* ]]
+    [[ "$ci" == *'actions/checkout@v7'* ]]
+}
+
+@test "readmes expose matching verifiable repository badges and URLs" {
+    for readme in README.md README.zh-CN.md; do
+        content=$(cat "$REPO_ROOT/$readme")
+        [[ "$content" == *'actions/workflows/ci.yml/badge.svg?branch=main'* ]]
+        [[ "$content" == *'actions/workflows/release.yml/badge.svg'* ]]
+        [[ "$content" == *'releases/latest'* ]]
+        [[ "$content" == *'License-MIT'* ]]
+        [[ "$content" == *'Platforms-macOS%20%7C%20Linux'* ]]
+        [[ "$content" == *'github.com/guanshan/workseed'* ]]
+        [[ "$content" != *'github.com/gaussguan/workseed'* ]]
+    done
+}
+
+@test "unit tests use the portable checksum adapter" {
+    run rg -n 'sha256sum' "$REPO_ROOT/tests/unit"
+    [ "$status" -eq 1 ]
 }
 
 @test "original specification accepts the implemented JSON command surface" {
@@ -38,6 +58,7 @@ setup() { export REPO_ROOT="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)"; }
     [[ "$release" == *'workseed-${TAG}.tar.gz'* ]]
     [[ "$release" == *'sha256sum'* ]]
     [[ "$release" == *'VERSION'* ]]
+    [[ "$release" == *'actions/checkout@v7'* ]]
 }
 
 @test "readmes use matching section order and pinned tag" {

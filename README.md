@@ -1,5 +1,11 @@
 # Workseed
 
+[![CI](https://github.com/guanshan/workseed/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/guanshan/workseed/actions/workflows/ci.yml)
+[![Release](https://github.com/guanshan/workseed/actions/workflows/release.yml/badge.svg)](https://github.com/guanshan/workseed/actions/workflows/release.yml)
+[![Latest Release](https://img.shields.io/github/v/release/guanshan/workseed?display_name=tag)](https://github.com/guanshan/workseed/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+![Platforms: macOS | Linux](https://img.shields.io/badge/Platforms-macOS%20%7C%20Linux-lightgrey.svg)
+
 [English](README.md) | [简体中文](README.zh-CN.md)
 
 Workseed bootstraps a consistent development environment on macOS, Ubuntu/Debian, and Fedora/RHEL. It installs missing developer tools and safely adds shell configuration; healthy existing tools are preserved and never upgraded. Workseed does not continuously update installed software.
@@ -12,14 +18,14 @@ The bootstrap path requires POSIX `sh`, HTTPS CA certificates, DNS/network acces
 
 ```sh
 WORKSEED_VERSION=v0.1.0
-curl -fL -o bootstrap.sh "https://github.com/gaussguan/workseed/releases/download/${WORKSEED_VERSION}/bootstrap.sh"
+curl -fL -o bootstrap.sh "https://github.com/guanshan/workseed/releases/download/${WORKSEED_VERSION}/bootstrap.sh"
 sh bootstrap.sh --version "${WORKSEED_VERSION}"
 ```
 
 With an existing Git installation:
 
 ```sh
-git clone https://github.com/gaussguan/workseed.git
+git clone https://github.com/guanshan/workseed.git
 cd workseed
 ./workseed doctor
 ./workseed plan

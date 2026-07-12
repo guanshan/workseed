@@ -1,5 +1,11 @@
 # Workseed
 
+[![CI](https://github.com/guanshan/workseed/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/guanshan/workseed/actions/workflows/ci.yml)
+[![Release](https://github.com/guanshan/workseed/actions/workflows/release.yml/badge.svg)](https://github.com/guanshan/workseed/actions/workflows/release.yml)
+[![Latest Release](https://img.shields.io/github/v/release/guanshan/workseed?display_name=tag)](https://github.com/guanshan/workseed/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+![Platforms: macOS | Linux](https://img.shields.io/badge/Platforms-macOS%20%7C%20Linux-lightgrey.svg)
+
 [English](README.md) | [简体中文](README.zh-CN.md)
 
 Workseed 用于初始化 macOS、Ubuntu / Debian 和 Fedora / RHEL 开发环境。它安装缺失的开发工具，并安全补充 Shell 配置；已安装且运行正常的工具会被保留，不会升级。Workseed 不负责持续更新已安装的软件。
@@ -12,14 +18,14 @@ bootstrap 入口需要 POSIX `sh`、HTTPS CA 证书、DNS 与网络连接，以�
 
 ```sh
 WORKSEED_VERSION=v0.1.0
-curl -fL -o bootstrap.sh "https://github.com/gaussguan/workseed/releases/download/${WORKSEED_VERSION}/bootstrap.sh"
+curl -fL -o bootstrap.sh "https://github.com/guanshan/workseed/releases/download/${WORKSEED_VERSION}/bootstrap.sh"
 sh bootstrap.sh --version "${WORKSEED_VERSION}"
 ```
 
 已安装 Git 时，也可以克隆仓库：
 
 ```sh
-git clone https://github.com/gaussguan/workseed.git
+git clone https://github.com/guanshan/workseed.git
 cd workseed
 ./workseed doctor
 ./workseed plan

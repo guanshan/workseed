@@ -21,7 +21,8 @@ setup() {
 @test "stopped daemon is warned and not reinstalled" {
     ws_docker_probe() { printf 'daemon-stopped\n'; }
     ws_docker_repo_prepare() { printf 'repo-called'; }
-    export -f ws_docker_probe ws_docker_repo_prepare
+    docker() { return 1; }
+    export -f ws_docker_probe ws_docker_repo_prepare docker
     run ws_docker_prepare linux ubuntu
     [ "$status" -eq 0 ]
     [[ "$output" != *called* ]]

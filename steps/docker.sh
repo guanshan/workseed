@@ -27,10 +27,6 @@ ws_docker_prepare() {
     local platform=$1 distro=$2 state needs_repository=0
     state=$(ws_docker_probe)
     [[ $state == missing || $state == missing-compose || $state == missing-buildx ]] && needs_repository=1
-    if [[ $platform == linux && $state != missing ]]; then
-        docker compose version >/dev/null 2>&1 || needs_repository=1
-        docker buildx version >/dev/null 2>&1 || needs_repository=1
-    fi
     ((needs_repository)) || return 0
     ws_docker_repo_prepare "$platform" "$distro"
 }

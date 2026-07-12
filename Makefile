@@ -3,7 +3,7 @@ BATS ?= bats
 
 .PHONY: test lint format-check layers size check
 test:
-	WORKSEED_OS_RELEASE=$(CURDIR)/tests/fixtures/ubuntu-22.04-os-release WORKSEED_SKIP_PREREQUISITES=1 $(BATS) tests/unit tests/integration
+	WORKSEED_TEST_UNAME_S=Linux WORKSEED_OS_RELEASE=$(CURDIR)/tests/fixtures/ubuntu-22.04-os-release WORKSEED_SKIP_PREREQUISITES=1 $(BATS) tests/unit tests/integration
 
 lint:
 	shellcheck -s sh workseed bootstrap.sh

@@ -9,7 +9,7 @@ ws_platform_normalize_arch() {
 
 ws_platform_detect() {
     WORKSEED_PLATFORM=unknown WORKSEED_DISTRO=unknown WORKSEED_VERSION_ID=unknown
-    case "$(uname -s)" in
+    case "${WORKSEED_TEST_UNAME_S:-$(uname -s)}" in
         Darwin)
             WORKSEED_PLATFORM=macos
             WORKSEED_DISTRO=macos
@@ -43,7 +43,7 @@ ws_platform_detect() {
             fi
             ;;
     esac
-    WORKSEED_ARCH=$(ws_platform_normalize_arch) || WORKSEED_ARCH=unknown
+    WORKSEED_ARCH=$(ws_platform_normalize_arch "$(uname -m)") || WORKSEED_ARCH=unknown
     export WORKSEED_PLATFORM WORKSEED_DISTRO WORKSEED_ARCH WORKSEED_VERSION_ID
 }
 

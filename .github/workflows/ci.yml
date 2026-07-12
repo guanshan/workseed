@@ -17,7 +17,7 @@ jobs:
         os: [ubuntu-22.04, ubuntu-24.04, macos-14, macos-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install test tools
         shell: bash
         run: |
@@ -29,6 +29,7 @@ jobs:
             curl -fsSL "https://github.com/mvdan/sh/releases/download/v${SHFMT_VERSION}/shfmt_v${SHFMT_VERSION}_linux_amd64" -o "$RUNNER_TEMP/shfmt"
             echo "${SHFMT_LINUX_AMD64_SHA256}  $RUNNER_TEMP/shfmt" | sha256sum -c -
           else
+            brew untap aws/tap >/dev/null 2>&1 || true
             brew install bash shellcheck shfmt ripgrep
             ln -s "$(brew --prefix)/bin/shfmt" "$RUNNER_TEMP/shfmt"
           fi
@@ -50,7 +51,7 @@ jobs:
       matrix:
         image: [debian:12, debian:13, fedora:43, fedora:44, rockylinux:9]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Platform smoke test
         run: |
           docker run --rm -v "$PWD:/workseed:ro" "${{ matrix.image }}" /bin/bash -c '
@@ -67,7 +68,7 @@ jobs:
       SHFMT_VERSION: 3.13.1
       SHFMT_SHA256: 32d92acaa5cd8abb29fc49dac123dc412442d5713967819d8af2c29f1b3857c7
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install test tools
         run: |
           git clone --depth 1 --branch "v${BATS_VERSION}" https://github.com/bats-core/bats-core.git "$RUNNER_TEMP/bats"

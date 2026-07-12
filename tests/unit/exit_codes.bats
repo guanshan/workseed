@@ -7,6 +7,18 @@ setup() {
     mkdir -p "$HOME"
 }
 
+@test "platform detection can use a Linux fixture on a non-Linux test host" {
+    source "$REPO_ROOT/lib/platform.sh"
+    uname() { case "$1" in -s) printf 'Darwin\n' ;; -m) printf 'arm64\n' ;; esac }
+    export -f uname
+    export WORKSEED_TEST_UNAME_S=Linux
+
+    ws_platform_detect
+
+    [ "$WORKSEED_PLATFORM" = linux ]
+    [ "$WORKSEED_DISTRO" = ubuntu ]
+}
+
 @test "unknown profile is usage error" {
     run "$REPO_ROOT/workseed" plan --profile unknown
     [ "$status" -eq 2 ]
