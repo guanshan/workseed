@@ -79,9 +79,12 @@ setup() { export REPO_ROOT="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)"; }
 }
 
 @test "readmes use matching section order and pinned tag" {
-    run grep -F 'v0.1.0' "$REPO_ROOT/README.md"
+    version=$(cat "$REPO_ROOT/VERSION")
+    run grep -F "WORKSEED_VERSION=v$version" "$REPO_ROOT/README.md"
     [ "$status" -eq 0 ]
-    run grep -F 'v0.1.0' "$REPO_ROOT/README.zh-CN.md"
+    run grep -F "WORKSEED_VERSION=v$version" "$REPO_ROOT/README.zh-CN.md"
+    [ "$status" -eq 0 ]
+    run grep -F "## [$version]" "$REPO_ROOT/CHANGELOG.md"
     [ "$status" -eq 0 ]
     [ "$(grep '^## ' "$REPO_ROOT/README.md" | wc -l)" -eq "$(grep '^## ' "$REPO_ROOT/README.zh-CN.md" | wc -l)" ]
 }
