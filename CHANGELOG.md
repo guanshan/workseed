@@ -20,7 +20,7 @@ All notable changes follow Keep a Changelog and Semantic Versioning.
 - Keep release assets in a draft until uploaded assets and bootstrap installation pass end-to-end validation.
 - Keep an empty `personal` Profile from generating a synthetic package installation row.
 - Preserve all six plan fields in JSON output when a configuration source is absent.
-- Claim the fallback lock directory atomically on systems without `flock`.
+- Claim the fallback lock directory atomically on systems without `flock`, and remove it if PID recording fails.
 - Isolate runtime tests from host-installed Node.js tools.
 - Reject malformed bootstrap version strings that only resemble SemVer tags.
 

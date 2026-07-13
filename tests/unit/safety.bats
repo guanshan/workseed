@@ -118,6 +118,19 @@ setup() {
     [ "$status" -eq 0 ]
 }
 
+@test "lock claim removes its directory when pid recording fails" {
+    source "$REPO_ROOT/lib/lock.sh"
+    lock_root="$XDG_RUNTIME_DIR/workseed-pid-failure"
+    ws_lock_write_pid() { return 73; }
+    export -f ws_lock_write_pid
+
+    run ws_lock_claim_directory "$lock_root"
+
+    [ "$status" -eq 1 ]
+    [ ! -e "$lock_root" ]
+    [ -z "${WORKSEED_LOCK_DIR:-}" ]
+}
+
 @test "lock directory claim is atomic without flock" {
     lock_root="$XDG_RUNTIME_DIR/workseed-$(id -u)"
     barrier="$BATS_TEST_TMPDIR/barrier"

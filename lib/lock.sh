@@ -1,9 +1,14 @@
 #!/usr/bin/env bash
+ws_lock_write_pid() { printf '%s\n' "$$" >"$1/pid"; }
+
 ws_lock_claim_directory() {
     local root=$1 pid stale _attempt
     for _attempt in 1 2 3; do
         if mkdir "$root" 2>/dev/null; then
-            printf '%s\n' "$$" >"$root/pid"
+            if ! ws_lock_write_pid "$root"; then
+                rm -rf "$root"
+                return 1
+            fi
             WORKSEED_LOCK_DIR=$root
             return 0
         fi

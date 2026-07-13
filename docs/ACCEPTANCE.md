@@ -31,7 +31,7 @@
 
 ## 已执行结果
 
-- `make check`：ShellCheck、shfmt、分层、尺寸和 151 项 Bats 测试通过。
+- `make check`：ShellCheck、shfmt、分层、尺寸和 152 项 Bats 测试通过。
 - `make test-native`：完整 bats 测试集使用原生平台检测执行；macOS runner 不再强制进入 Linux 模式。
 - `scripts/dev/check-binary-assets.sh`：全部固定 Release 资产与 GitHub SHA-256 digest 通过。
 - YAML 解析：两个 workflow 与两个 Issue 表单通过。
