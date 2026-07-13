@@ -3,6 +3,7 @@
 setup() {
     export REPO_ROOT="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)"
     export HOME="$BATS_TEST_TMPDIR/home"
+    export WORKSEED_TEST_UNAME_S=Linux
     export WORKSEED_OS_RELEASE="$REPO_ROOT/tests/fixtures/ubuntu-22.04-os-release"
     mkdir -p "$HOME"
 }
