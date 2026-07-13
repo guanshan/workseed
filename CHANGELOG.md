@@ -4,6 +4,8 @@ All notable changes follow Keep a Changelog and Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-07-13
+
 ### Fixed
 
 - Reject missing explicit configuration files and empty explicit Profile or restore run values instead of using defaults.

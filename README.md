@@ -17,7 +17,7 @@ The bootstrap path requires POSIX `sh`, HTTPS CA certificates, DNS/network acces
 ## Install
 
 ```sh
-WORKSEED_VERSION=v0.1.4
+WORKSEED_VERSION=v0.1.5
 curl -fL -o bootstrap.sh "https://github.com/guanshan/workseed/releases/download/${WORKSEED_VERSION}/bootstrap.sh"
 sh bootstrap.sh --version "${WORKSEED_VERSION}"
 ```
@@ -36,9 +36,22 @@ cd workseed
 
 `doctor` checks the machine without modification. `plan` previews resolved actions. `apply` regenerates and freezes a plan before confirmation. `restore` restores configuration files but never uninstalls software. `list-tools`, `version`, and `help` provide reference information. Doctor and plan support `--json`.
 
-## Profiles and tools
+## Profiles and installed software
 
-The default profiles are `base,shell,node,python,containers`. They include Git and build tools; ripgrep, fd, fzf, bat, eza, zoxide, jq, Mike Farah yq, tmux, and tlrc; fnm-managed Node.js with npm/pnpm; uv-managed Python; and Docker. `ops` and `extras` are opt-in. The `ops` profile skips iotop and sysstat on macOS.
+Workseed installs only missing items. The default Profiles are `base,shell,node,python,containers`; `ops` and `extras` are opt-in. Manifest names are shown below because Homebrew, APT, and DNF package names differ.
+
+| Profile | Enabled | Software and tools |
+| --- | --- | --- |
+| `base` | Default | `git`, `curl`, `wget`, `ca-certificates`, `openssl`, `gnupg`, `lsof`, `rsync`, `vim`, `build-toolchain`, `unzip`, `zip`, `tar` |
+| `shell` | Default | `ripgrep`, `fd`, `fzf`, `bat`, `eza`, `git-delta`, `zoxide`, `direnv`, `ncdu`, `duf`, `dust`, `shellcheck`, `shfmt`, `jq`, `yq`, `sqlite3`, `pv`, `btop`, `procs`, `hyperfine`, `tmux`, `tlrc` |
+| `node` | Default | `fnm`, `node`, `npm`, `pnpm`, `corepack` |
+| `python` | Default | `uv`, `python` |
+| `containers` | Default | `docker-repo-tools`, `docker`, `buildx`, `compose` |
+| `ops` | Opt-in | `nmap`, `tcpdump`, `mtr`, `socat`, `iperf3`, `iotop`, `sysstat` |
+| `extras` | Opt-in | `rust`, `bun`, `gh`, `neovim` |
+| `personal` | Opt-in | Empty by default; add tools with `EXTRA_TOOLS` in the configuration file. |
+
+`build-toolchain` represents Xcode Command Line Tools on macOS and the corresponding compiler/build packages on Linux. Node.js is installed through fnm; npm and corepack are supplied with Node.js, while pnpm is installed separately when missing. On macOS, Docker Desktop supplies Docker, buildx, and Compose; `docker-repo-tools` applies only to supported Linux distributions. The `ops` Profile skips `iotop` and `sysstat` on macOS.
 
 ## Docker behavior
 

@@ -17,7 +17,7 @@ bootstrap 入口需要 POSIX `sh`、HTTPS CA 证书、DNS 与网络连接，以�
 ## 安装
 
 ```sh
-WORKSEED_VERSION=v0.1.4
+WORKSEED_VERSION=v0.1.5
 curl -fL -o bootstrap.sh "https://github.com/guanshan/workseed/releases/download/${WORKSEED_VERSION}/bootstrap.sh"
 sh bootstrap.sh --version "${WORKSEED_VERSION}"
 ```
@@ -36,9 +36,22 @@ cd workseed
 
 `doctor` 只读检查开发机。`plan` 预览最终动作。`apply` 重新生成并冻结计划，确认后执行。`restore` 恢复配置文件，但不卸载软件。`list-tools`、`version` 和 `help` 提供参考信息。doctor 与 plan 支持 `--json`。
 
-## Profile 与工具
+## Profile 与安装软件
 
-默认 Profile 为 `base,shell,node,python,containers`。默认工具包括 Git 与构建工具；ripgrep、fd、fzf、bat、eza、zoxide、jq、Mike Farah yq、tmux 和 tlrc；由 fnm 管理的 Node.js、npm 与 pnpm；由 uv 管理的 Python；以及 Docker。`ops` 和 `extras` 需要显式启用。macOS 会跳过 `ops` 中的 iotop 与 sysstat。
+Workseed 只安装缺失的软件。默认 Profile 为 `base,shell,node,python,containers`；`ops` 与 `extras` 需要显式启用。由于 Homebrew、APT 与 DNF 的软件包名称不同，下表使用 manifest 中的逻辑名称。
+
+| Profile | 启用方式 | 软件与工具 |
+| --- | --- | --- |
+| `base` | 默认 | `git`、`curl`、`wget`、`ca-certificates`、`openssl`、`gnupg`、`lsof`、`rsync`、`vim`、`build-toolchain`、`unzip`、`zip`、`tar` |
+| `shell` | 默认 | `ripgrep`、`fd`、`fzf`、`bat`、`eza`、`git-delta`、`zoxide`、`direnv`、`ncdu`、`duf`、`dust`、`shellcheck`、`shfmt`、`jq`、`yq`、`sqlite3`、`pv`、`btop`、`procs`、`hyperfine`、`tmux`、`tlrc` |
+| `node` | 默认 | `fnm`、`node`、`npm`、`pnpm`、`corepack` |
+| `python` | 默认 | `uv`、`python` |
+| `containers` | 默认 | `docker-repo-tools`、`docker`、`buildx`、`compose` |
+| `ops` | 可选 | `nmap`、`tcpdump`、`mtr`、`socat`、`iperf3`、`iotop`、`sysstat` |
+| `extras` | 可选 | `rust`、`bun`、`gh`、`neovim` |
+| `personal` | 可选 | 默认不包含工具；可通过配置文件中的 `EXTRA_TOOLS` 添加。 |
+
+`build-toolchain` 在 macOS 上表示 Xcode Command Line Tools，在 Linux 上表示对应的编译器与构建软件包。Node.js 通过 fnm 安装；npm 与 corepack 由 Node.js 提供，缺少 pnpm 时单独安装。macOS 上的 Docker Desktop 包含 Docker、buildx 与 Compose；`docker-repo-tools` 仅用于受支持的 Linux 发行版。macOS 会跳过 `ops` 中的 `iotop` 与 `sysstat`。
 
 ## Docker 行为
 
