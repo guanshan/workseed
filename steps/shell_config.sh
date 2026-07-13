@@ -22,8 +22,14 @@ ws_shell_config_update_rc() {
     else
         : >"$tmp" || return 1
     fi
-    [[ ! -s $tmp ]] || printf '\n' >>"$tmp"
-    ws_shell_config_block >>"$tmp"
+    if [[ -s $tmp ]] && ! printf '\n' >>"$tmp"; then
+        rm -f "$tmp"
+        return 1
+    fi
+    ws_shell_config_block >>"$tmp" || {
+        rm -f "$tmp"
+        return 1
+    }
     if cmp -s "$tmp" "$target"; then
         rm -f "$tmp"
         return 0
@@ -42,7 +48,7 @@ ws_shell_config_update_rc() {
 ws_shell_config_install_file() {
     local source=$1 target=$2 temporary
     [[ -f $target ]] && cmp -s "$source" "$target" && return 0
-    temporary=$(mktemp "${target}.workseed.XXXXXX")
+    temporary=$(mktemp "${target}.workseed.XXXXXX") || return 1
     cp "$source" "$temporary" || {
         rm -f "$temporary"
         return 1

@@ -16,6 +16,25 @@ setup() {
     [[ "$output" == *"alias ll='custom'"* ]]
 }
 
+@test "rc block generation failure preserves the original file" {
+    export WORKSEED_ROOT="$REPO_ROOT"
+    source "$REPO_ROOT/lib/state.sh"
+    source "$REPO_ROOT/steps/shell_config.sh"
+    ws_state_run_create
+    printf 'original\n' >"$HOME/.bashrc"
+    ws_shell_config_block() {
+        printf 'partial-block\n'
+        return 73
+    }
+    export -f ws_shell_config_block
+
+    run ws_shell_config_update_rc "$HOME/.bashrc"
+
+    [ "$status" -eq 1 ]
+    [ "$(cat "$HOME/.bashrc")" = original ]
+    [ ! -s "$WORKSEED_RUN_DIR/checksums.tsv" ]
+}
+
 @test "rc block honors XDG_CONFIG_HOME" {
     run env WORKSEED_TEST_MODE=1 "$REPO_ROOT/workseed" apply --profile shell --yes
     [ "$status" -eq 0 ]

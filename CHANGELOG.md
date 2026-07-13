@@ -8,7 +8,7 @@ All notable changes follow Keep a Changelog and Semantic Versioning.
 
 - Reject missing explicit configuration files and empty explicit Profile or restore run values instead of using defaults.
 - Stop apply before configuration changes when run state cannot be created or recorded.
-- Roll back managed configuration when backup or after-checksum recording fails.
+- Roll back managed configuration through checked atomic replacement when backup or after-checksum recording fails.
 - Restore configuration through checked, same-directory atomic replacement without deleting the current file on copy failure.
 - Restore an rc file to absence when Workseed created it during apply.
 - Apply optional Git pager settings atomically so a failed substep leaves the previous configuration intact.

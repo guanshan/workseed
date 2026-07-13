@@ -44,15 +44,25 @@ ws_state_record_after() {
     mv "$tmp" "$WORKSEED_RUN_DIR/checksums.tsv" || return 1
 }
 
+ws_state_replace() {
+    local backup=$1 target=$2 temporary
+    temporary=$(mktemp "$(dirname "$target")/.workseed-restore.XXXXXX") || return 1
+    rm -f "$temporary" || return 1
+    cp -a "$backup" "$temporary" || {
+        rm -f "$temporary"
+        return 1
+    }
+    mv -f "$temporary" "$target" || {
+        rm -f "$temporary"
+        return 1
+    }
+}
+
 ws_state_rollback() {
     local target=$1 backup before _after
     IFS=$'\t' read -r _target backup before _after < <(awk -F '\t' -v t="$target" '$1==t{line=$0} END{print line}' "$WORKSEED_RUN_DIR/checksums.tsv")
     [[ -n ${backup:-} ]] || return 1
-    rm -f "$target" || return 1
-    if [[ $before != absent ]]; then
-        mkdir -p "$(dirname "$target")" || return 1
-        cp -a "$backup" "$target" || return 1
-    fi
+    if [[ $before == absent ]]; then rm -f "$target"; else ws_state_replace "$backup" "$target"; fi
 }
 
 ws_state_latest_run() {

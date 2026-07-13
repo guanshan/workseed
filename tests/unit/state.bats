@@ -46,6 +46,19 @@ setup() {
     [ "$(cat "$HOME/file")" = before ]
 }
 
+@test "rollback copy failure preserves the current file" {
+    printf before >"$HOME/file"
+    ws_state_backup "$HOME/file"
+    printf after >"$HOME/file"
+    cp() { return 73; }
+    export -f cp
+
+    run ws_state_rollback "$HOME/file"
+
+    [ "$status" -eq 1 ]
+    [ "$(cat "$HOME/file")" = after ]
+}
+
 @test "apply result records scoped steps and final summary" {
     export XDG_RUNTIME_DIR="$BATS_TEST_TMPDIR/runtime"
     export WORKSEED_OS_RELEASE="$REPO_ROOT/tests/fixtures/ubuntu-22.04-os-release"
