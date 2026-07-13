@@ -6,6 +6,18 @@ All notable changes follow Keep a Changelog and Semantic Versioning.
 
 ### Fixed
 
+- Reject missing explicit configuration files and empty explicit Profile or restore run values instead of using defaults.
+- Stop apply before configuration changes when run state cannot be created or recorded.
+- Roll back managed configuration when backup or after-checksum recording fails.
+- Restore configuration through checked, same-directory atomic replacement without deleting the current file on copy failure.
+- Restore an rc file to absence when Workseed created it during apply.
+- Apply optional Git pager settings atomically so a failed substep leaves the previous configuration intact.
+- Preserve binary and runtime installer failures, verify pnpm health, and install raw and archived binaries atomically.
+- Repair Docker Desktop command links on macOS without replacing unmanaged files or leaving partial link sets.
+- Require Homebrew before a macOS installation plan can proceed.
+- Escape JSON control characters from external diagnostic output.
+- Preserve shell aliases defined before the Workseed managed block.
+- Keep release assets in a draft until uploaded assets and bootstrap installation pass end-to-end validation.
 - Keep an empty `personal` Profile from generating a synthetic package installation row.
 - Preserve all six plan fields in JSON output when a configuration source is absent.
 - Claim the fallback lock directory atomically on systems without `flock`.
@@ -14,6 +26,7 @@ All notable changes follow Keep a Changelog and Semantic Versioning.
 
 ### Changed
 
+- Pin GitHub checkout actions to an immutable commit and disable persisted release checkout credentials.
 - Run the full test suite in native macOS mode and apply an isolated personal configuration in macOS CI.
 
 ## [0.1.4] - 2026-07-12

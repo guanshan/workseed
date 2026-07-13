@@ -54,6 +54,31 @@ setup() {
     [[ "$output" == *"changed since"* ]]
 }
 
+@test "restore copy failure preserves the current file and reports failure" {
+    printf 'original\n' >"$HOME/.bashrc"
+    env WORKSEED_TEST_MODE=1 "$REPO_ROOT/workseed" apply --profile shell --yes >/dev/null
+    mkdir "$BATS_TEST_TMPDIR/failing-tools"
+    printf '#!/bin/sh\nexit 73\n' >"$BATS_TEST_TMPDIR/failing-tools/cp"
+    chmod +x "$BATS_TEST_TMPDIR/failing-tools/cp"
+
+    run env PATH="$BATS_TEST_TMPDIR/failing-tools:$PATH" "$REPO_ROOT/workseed" restore --yes
+
+    [ "$status" -eq 1 ]
+    [[ "$output" == *FAIL*'failed to restore'* ]]
+    grep -q '^# >>> workseed >>>$' "$HOME/.bashrc"
+}
+
+@test "restore removes an rc file that did not exist before apply" {
+    [ ! -e "$HOME/.zshrc" ]
+    env SHELL=/bin/zsh WORKSEED_TEST_MODE=1 "$REPO_ROOT/workseed" apply --profile shell --yes >/dev/null
+    [ -e "$HOME/.zshrc" ]
+
+    run "$REPO_ROOT/workseed" restore --yes
+
+    [ "$status" -eq 0 ]
+    [ ! -e "$HOME/.zshrc" ]
+}
+
 @test "vim copy mode copies source and preserves backup" {
     printf 'old\n' >"$HOME/.vimrc"
     printf 'new\n' >"$HOME/source.vim"

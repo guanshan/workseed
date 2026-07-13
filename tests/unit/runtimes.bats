@@ -25,7 +25,11 @@ setup() {
 }
 
 @test "pnpm standalone adds its bin directory to PATH" {
-    ws_runtime_run_installer() { :; }
+    ws_runtime_run_installer() {
+        mkdir -p "${XDG_DATA_HOME:-$HOME/.local/share}/pnpm/bin"
+        printf '#!/bin/sh\nprintf "10.0.0\\n"\n' >"${XDG_DATA_HOME:-$HOME/.local/share}/pnpm/bin/pnpm"
+        chmod +x "${XDG_DATA_HOME:-$HOME/.local/share}/pnpm/bin/pnpm"
+    }
     ws_runtime_test_pnpm_path() {
         ws_runtime_install_pnpm standalone
         printf '%s\n' "$PATH"
@@ -38,6 +42,19 @@ setup() {
     [[ "$output" == "${XDG_DATA_HOME:-$HOME/.local/share}/pnpm/bin:"* ]]
 }
 
+@test "pnpm standalone rejects a successful installer without pnpm" {
+    ws_runtime_run_installer() { :; }
+    export -f ws_runtime_run_installer
+    mkdir "$BATS_TEST_TMPDIR/no-pnpm"
+    ln -s "$(command -v mktemp)" "$BATS_TEST_TMPDIR/no-pnpm/mktemp"
+    ln -s "$(command -v rm)" "$BATS_TEST_TMPDIR/no-pnpm/rm"
+    export PATH="$BATS_TEST_TMPDIR/no-pnpm"
+
+    run ws_runtime_install_pnpm standalone
+
+    [ "$status" -eq 1 ]
+}
+
 @test "pnpm standalone preserves installer failure" {
     ws_runtime_run_installer() { return 42; }
     export -f ws_runtime_run_installer
@@ -46,6 +63,16 @@ setup() {
 
     [ "$status" -eq 1 ]
     [ ! -e "$HOME/.local/share/pnpm/bin/pnpm" ]
+}
+
+@test "pnpm npm method preserves installer failure despite an existing pnpm" {
+    printf '#!/bin/sh\nexit 42\n' >"$BATS_TEST_TMPDIR/mock/npm"
+    printf '#!/bin/sh\nprintf "10.0.0\\n"\n' >"$BATS_TEST_TMPDIR/mock/pnpm"
+    chmod +x "$BATS_TEST_TMPDIR/mock/npm" "$BATS_TEST_TMPDIR/mock/pnpm"
+
+    run ws_runtime_install_pnpm npm
+
+    [ "$status" -eq 1 ]
 }
 
 @test "node step installs fnm before lts and pnpm" {

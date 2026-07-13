@@ -18,26 +18,37 @@ ws_binary_download() {
     return 1
 }
 
+ws_binary_install_executable() {
+    local source=$1 destination=$2 temporary
+    mkdir -p "$(dirname "$destination")" || return 1
+    temporary=$(mktemp "${destination}.workseed.XXXXXX") || return 1
+    cp "$source" "$temporary" || {
+        rm -f "$temporary"
+        return 1
+    }
+    chmod 0755 "$temporary" || {
+        rm -f "$temporary"
+        return 1
+    }
+    mv "$temporary" "$destination" || {
+        rm -f "$temporary"
+        return 1
+    }
+}
+
 ws_binary_install_file() {
-    local name=$1 source=$2 expected=$3 destination=$4 actual tmp
+    local name=$1 source=$2 expected=$3 destination=$4 actual
     actual=$(ws_binary_checksum "$source") || return 1
     [[ $actual == "$expected" ]] || {
         ws_output_status FAIL "$name checksum mismatch"
         return 1
     }
-    mkdir -p "$(dirname "$destination")"
-    tmp=$(mktemp "${destination}.workseed.XXXXXX")
-    cp "$source" "$tmp" || {
-        rm -f "$tmp"
-        return 1
-    }
-    chmod 0755 "$tmp"
-    mv "$tmp" "$destination"
+    ws_binary_install_executable "$source" "$destination"
 }
 
 ws_binary_install_archive() {
     local archive=$1 format=$2 member=$3 destination=$4 temporary
-    temporary=$(mktemp -d)
+    temporary=$(mktemp -d) || return 1
     case "$format" in
         tar.gz | tgz) tar -xzf "$archive" -C "$temporary" ;;
         tar.xz) tar -xJf "$archive" -C "$temporary" ;;
@@ -55,8 +66,7 @@ ws_binary_install_archive() {
         rm -rf "$temporary"
         return 1
     }
-    mkdir -p "$(dirname "$destination")"
-    install -m 0755 "$temporary/$member" "$destination"
+    ws_binary_install_executable "$temporary/$member" "$destination"
     local result=$?
     rm -rf "$temporary"
     return "$result"

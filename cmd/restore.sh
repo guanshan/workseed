@@ -1,4 +1,18 @@
 #!/usr/bin/env bash
+ws_restore_replace() {
+    local backup=$1 target=$2 temporary
+    temporary=$(mktemp "$(dirname "$target")/.workseed-restore.XXXXXX") || return 1
+    rm -f "$temporary" || return 1
+    cp -a "$backup" "$temporary" || {
+        rm -f "$temporary"
+        return 1
+    }
+    mv -f "$temporary" "$target" || {
+        rm -f "$temporary"
+        return 1
+    }
+}
+
 ws_restore_run() {
     ws_plan_cmd_parse restore "$@"
     local run_dir=${WORKSEED_ARG_RUN:-} target backup before after current failed=0
@@ -33,10 +47,17 @@ ws_restore_run() {
             continue
         fi
         if [[ $before == absent ]]; then
-            rm -f "$target"
+            rm -f "$target" || {
+                ws_output_status FAIL "failed to remove $target"
+                failed=1
+                continue
+            }
         else
-            rm -f "$target"
-            cp -a "$backup" "$target"
+            ws_restore_replace "$backup" "$target" || {
+                ws_output_status FAIL "failed to restore $target"
+                failed=1
+                continue
+            }
         fi
         ws_output_status DONE "restored $target"
     done <"$run_dir/checksums.tsv"

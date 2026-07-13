@@ -33,15 +33,28 @@ ws_docker_prepare() {
 
 ws_docker_repair_macos_path() {
     local resources=${WORKSEED_APPLICATIONS_DIR:-/Applications}/Docker.app/Contents/Resources
-    local bin_dir=$HOME/.local/bin plugin_dir=$HOME/.docker/cli-plugins plugin
-    [[ -x $resources/bin/docker ]] || return 1
-    mkdir -p "$bin_dir" "$plugin_dir" || return 1
-    ln -sfn "$resources/bin/docker" "$bin_dir/docker" || return 1
-    for plugin in docker-compose docker-buildx; do
-        [[ -x $resources/cli-plugins/$plugin ]] || return 1
-        ln -sfn "$resources/cli-plugins/$plugin" "$plugin_dir/$plugin" || return 1
+    local sources destinations created=() index destination source
+    sources=("$resources/bin/docker" "$resources/cli-plugins/docker-compose" "$resources/cli-plugins/docker-buildx")
+    destinations=("$HOME/.local/bin/docker" "$HOME/.docker/cli-plugins/docker-compose" "$HOME/.docker/cli-plugins/docker-buildx")
+    for source in "${sources[@]}"; do [[ -x $source ]] || return 1; done
+    for index in "${!destinations[@]}"; do
+        destination=${destinations[index]}
+        source=${sources[index]}
+        if [[ -L $destination && $(readlink "$destination") == "$source" ]]; then continue; fi
+        [[ ! -e $destination && ! -L $destination ]] || return 1
     done
-    PATH=$bin_dir:$PATH
+    mkdir -p "$HOME/.local/bin" "$HOME/.docker/cli-plugins" || return 1
+    for index in "${!destinations[@]}"; do
+        destination=${destinations[index]}
+        source=${sources[index]}
+        [[ -L $destination && $(readlink "$destination") == "$source" ]] && continue
+        if ! ln -s "$source" "$destination"; then
+            for destination in "${created[@]}"; do rm -f "$destination"; done
+            return 1
+        fi
+        created+=("$destination")
+    done
+    PATH=$HOME/.local/bin:$PATH
     export PATH
 }
 

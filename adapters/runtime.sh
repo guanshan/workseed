@@ -39,7 +39,7 @@ ws_runtime_fnm_lts() {
 ws_runtime_install_pnpm() {
     local method=$1 temporary
     if [[ $method == npm ]]; then
-        npm install -g pnpm
+        npm install -g pnpm || return 1
     else
         temporary=$(mktemp)
         PNPM_HOME=${XDG_DATA_HOME:-$HOME/.local/share}/pnpm
@@ -52,6 +52,7 @@ ws_runtime_install_pnpm() {
         PATH=$PNPM_HOME/bin:$PATH
         export PNPM_HOME PATH
     fi
+    command -v pnpm >/dev/null 2>&1 && pnpm --version >/dev/null 2>&1
 }
 
 ws_runtime_install_uv() {

@@ -28,15 +28,28 @@ setup() {
     [ -x "$HOME/bin/demo" ]
 }
 
-@test "archive install preserves install failure" {
+@test "archive install is atomic when executable preparation fails" {
     printf payload >"$BATS_TEST_TMPDIR/asset"
-    install() { return 73; }
-    export -f install
+    printf original >"$HOME/bin/tool"
+    chmod() { return 74; }
+    export -f chmod
 
     run ws_binary_install_archive "$BATS_TEST_TMPDIR/asset" raw tool "$HOME/bin/tool"
 
-    [ "$status" -eq 73 ]
-    [ ! -e "$HOME/bin/tool" ]
+    [ "$status" -eq 1 ]
+    [ "$(cat "$HOME/bin/tool")" = original ]
+}
+
+@test "raw binary install propagates chmod failure" {
+    printf payload >"$BATS_TEST_TMPDIR/asset"
+    sum=$(ws_binary_checksum "$BATS_TEST_TMPDIR/asset")
+    chmod() { return 74; }
+    export -f chmod
+
+    run ws_binary_install_file demo "$BATS_TEST_TMPDIR/asset" "$sum" "$HOME/bin/demo"
+
+    [ "$status" -eq 1 ]
+    [ ! -e "$HOME/bin/demo" ]
 }
 
 @test "docker stopped daemon is warn and never install" {

@@ -11,11 +11,17 @@ EOF
 
 ws_shell_config_update_rc() {
     local target=$1 count tmp
-    [[ -e $target ]] || : >"$target"
-    count=$(grep -c '^# >>> workseed >>>$' "$target" || true)
+    count=$(grep -c '^# >>> workseed >>>$' "$target" 2>/dev/null || true)
     ((count <= 1)) || return 1
-    tmp=$(mktemp "${target}.workseed.XXXXXX")
-    awk '/^# >>> workseed >>>$/{skip=1;next}/^# <<< workseed <<<$/{skip=0;next}!skip{print}' "$target" >"$tmp"
+    tmp=$(mktemp "${target}.workseed.XXXXXX") || return 1
+    if [[ -e $target ]]; then
+        awk '/^# >>> workseed >>>$/{skip=1;next}/^# <<< workseed <<<$/{skip=0;next}!skip{print}' "$target" >"$tmp" || {
+            rm -f "$tmp"
+            return 1
+        }
+    else
+        : >"$tmp" || return 1
+    fi
     [[ ! -s $tmp ]] || printf '\n' >>"$tmp"
     ws_shell_config_block >>"$tmp"
     if cmp -s "$tmp" "$target"; then

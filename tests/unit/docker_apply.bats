@@ -83,3 +83,44 @@ SH
     [ -L "$HOME/.docker/cli-plugins/docker-compose" ]
     [ -L "$HOME/.docker/cli-plugins/docker-buildx" ]
 }
+
+@test "macOS Docker Desktop repair preserves unmanaged destinations" {
+    export HOME="$BATS_TEST_TMPDIR/unmanaged-home"
+    export WORKSEED_APPLICATIONS_DIR="$BATS_TEST_TMPDIR/unmanaged-applications"
+    resources="$WORKSEED_APPLICATIONS_DIR/Docker.app/Contents/Resources"
+    mkdir -p "$resources/bin" "$resources/cli-plugins" "$HOME/.local/bin"
+    for path in "$resources/bin/docker" "$resources/cli-plugins/docker-compose" "$resources/cli-plugins/docker-buildx"; do
+        printf '#!/bin/sh\nexit 0\n' >"$path"
+        chmod +x "$path"
+    done
+    printf unmanaged >"$HOME/.local/bin/docker"
+
+    run ws_docker_repair_macos_path
+
+    [ "$status" -eq 1 ]
+    [ "$(cat "$HOME/.local/bin/docker")" = unmanaged ]
+    [ ! -e "$HOME/.docker/cli-plugins/docker-compose" ]
+}
+
+@test "macOS Docker Desktop repair rolls back newly created links" {
+    export HOME="$BATS_TEST_TMPDIR/rollback-home"
+    export WORKSEED_APPLICATIONS_DIR="$BATS_TEST_TMPDIR/rollback-applications"
+    resources="$WORKSEED_APPLICATIONS_DIR/Docker.app/Contents/Resources"
+    mkdir -p "$resources/bin" "$resources/cli-plugins" "$HOME"
+    for path in "$resources/bin/docker" "$resources/cli-plugins/docker-compose" "$resources/cli-plugins/docker-buildx"; do
+        printf '#!/bin/sh\nexit 0\n' >"$path"
+        chmod +x "$path"
+    done
+    ln() {
+        [[ ${3:-} == *docker-buildx ]] && return 75
+        command ln "$@"
+    }
+    export -f ln
+
+    run ws_docker_repair_macos_path
+
+    [ "$status" -eq 1 ]
+    [ ! -e "$HOME/.local/bin/docker" ]
+    [ ! -e "$HOME/.docker/cli-plugins/docker-compose" ]
+    [ ! -e "$HOME/.docker/cli-plugins/docker-buildx" ]
+}
