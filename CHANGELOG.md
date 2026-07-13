@@ -4,6 +4,8 @@ All notable changes follow Keep a Changelog and Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.1.6] - 2026-07-13
+
 ### Added
 
 - Add `basic`, `standard`, and `full` Presets while preserving the existing default Profile selection.
