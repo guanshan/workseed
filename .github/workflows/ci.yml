@@ -39,6 +39,9 @@ jobs:
           chmod +x "$RUNNER_TEMP/shfmt"
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
       - run: make check
+      - name: Run tests in native macOS mode
+        if: runner.os == 'macOS'
+        run: make test-native
       - name: Smoke test actual runner platform
         run: |
           ./workseed doctor
@@ -99,6 +102,10 @@ jobs:
           npm --version
           pnpm --version
           ./workseed apply --profile node --yes
+          printf 'native macOS config\n' >"$HOME/source.vim"
+          printf 'PROFILES=personal\nVIMRC_MODE=copy\nVIMRC_SOURCE=$HOME/source.vim\nGIT_DELTA=disable\n' >"$HOME/personal.conf"
+          ./workseed apply --config "$HOME/personal.conf" --yes
+          cmp "$HOME/source.vim" "$HOME/.vimrc"
 
   arm64:
     runs-on: ubuntu-24.04-arm

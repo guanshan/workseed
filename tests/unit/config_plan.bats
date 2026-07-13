@@ -43,3 +43,26 @@ setup() {
     [ "$status" -eq 0 ]
     [[ "$output" == *$'warn\t'*'.bash_profile'*'source .bashrc manually'* ]]
 }
+
+@test "empty personal profile emits only complete configuration rows" {
+    run "$REPO_ROOT/workseed" plan --profile personal
+    [ "$status" -eq 0 ]
+    [[ "$output" != *$'install\t\tinstall'* ]]
+    printf '%s\n' "$output" | tail -n +2 | awk -F '\t' 'NF != 6 || $1 == "" || $2 == "" || $3 == "" || $4 == "" || $5 == "" || $6 == "" {exit 1}'
+}
+
+@test "personal JSON preserves empty-profile configuration fields" {
+    run "$REPO_ROOT/workseed" plan --profile personal --json
+    [ "$status" -eq 0 ]
+    printf '%s' "$output" | python3 -c '
+import json, sys
+actions = json.load(sys.stdin)["actions"]
+assert len(actions) == 2
+vim = actions[0]
+assert vim["status"] == "skip"
+assert vim["target"].endswith("/.vimrc")
+assert vim["action"] == "preserve"
+assert vim["source"] == "-"
+assert vim["sudo"] is False
+'
+}

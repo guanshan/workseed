@@ -36,24 +36,34 @@ ws_plan_cmd_prepare() {
     fi
     local profiles=${WORKSEED_ARG_PROFILE:-$WORKSEED_CONFIG_PROFILES}
     WORKSEED_PLAN=$(ws_plan_generate "$profiles") || ws_error_usage "invalid profile or tool"
-    if [[ $profiles == *shell* ]]; then WORKSEED_PLAN+=$'\n'"$(ws_shell_config_plan)"; fi
-    WORKSEED_PLAN+=$'\n'"$(ws_vim_config_plan)"
-    WORKSEED_PLAN+=$'\n'"$(ws_git_config_plan)"
+    if [[ $profiles == *shell* ]]; then ws_plan_cmd_append "$(ws_shell_config_plan)"; fi
+    ws_plan_cmd_append "$(ws_vim_config_plan)"
+    ws_plan_cmd_append "$(ws_git_config_plan)"
     WORKSEED_PLAN_BLOCKED=0
     grep -q '^blocked' <<<"$WORKSEED_PLAN" && WORKSEED_PLAN_BLOCKED=1
     if [[ ${WORKSEED_SKIP_PREREQUISITES:-0} != 1 ]]; then
         local reason
         if ! reason=$(ws_prerequisites_check "$WORKSEED_PLAN"); then
-            WORKSEED_PLAN+=$'\n'"blocked"$'\t'"prerequisites"$'\t'"refuse"$'\t'"-"$'\t'"no"$'\t'"BLOCKED $reason"
+            ws_plan_cmd_append "blocked"$'\t'"prerequisites"$'\t'"refuse"$'\t'"-"$'\t'"no"$'\t'"BLOCKED $reason"
             WORKSEED_PLAN_BLOCKED=1
         fi
     fi
 }
 
+ws_plan_cmd_append() {
+    local row=$1
+    [[ -n $row ]] || return 0
+    if [[ -n $WORKSEED_PLAN ]]; then WORKSEED_PLAN+=$'\n'; fi
+    WORKSEED_PLAN+=$row
+}
+
 ws_plan_cmd_json() {
-    local first=1 status tool action source sudo _note
+    local first=1 status tool action source sudo _note line decoded
     printf '{"actions":['
-    while IFS=$'\t' read -r status tool action source sudo _note; do
+    while IFS= read -r line; do
+        [[ -n $line ]] || continue
+        decoded=${line//$'\t'/$'\x1f'}
+        IFS=$'\x1f' read -r status tool action source sudo _note <<<"$decoded"
         ((first)) || printf ','
         first=0
         printf '{"status":"%s","target":"%s","action":"%s","source":"%s","sudo":%s}' \

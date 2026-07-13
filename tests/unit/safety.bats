@@ -93,6 +93,47 @@ setup() {
     [ "$status" -eq 0 ]
 }
 
+@test "lock directory claim is atomic without flock" {
+    lock_root="$XDG_RUNTIME_DIR/workseed-$(id -u)"
+    barrier="$BATS_TEST_TMPDIR/barrier"
+    tools="$BATS_TEST_TMPDIR/lock-tools"
+    mkdir -p "$lock_root" "$barrier" "$tools"
+    printf '99999999\n' >"$lock_root/pid"
+    for command in find mkdir mv rm sleep touch wc; do ln -s "$(command -v "$command")" "$tools/$command"; done
+
+    contender() {
+        PATH="$tools" LOCK_ROOT="$lock_root" BARRIER="$barrier" /bin/bash -c '
+            source "$1/lib/lock.sh"
+            rm() {
+                local last=${!#}
+                if [[ $last == "$LOCK_ROOT" ]]; then
+                    touch "$BARRIER/ready-$$"
+                    while [[ $(find "$BARRIER" -name "ready-*" 2>/dev/null | wc -l) -lt 2 ]]; do sleep 0.01; done
+                    if mkdir "$BARRIER/leader" 2>/dev/null; then
+                        command rm "$@"
+                    else
+                        sleep 0.1
+                        command rm "$@"
+                    fi
+                else
+                    command rm "$@"
+                fi
+            }
+            export -f rm
+            if ws_lock_acquire; then printf "%s\n" "$$" >>"$BARRIER/winners"; sleep 0.3; fi
+        ' _ "$REPO_ROOT"
+    }
+    export -f contender
+
+    contender &
+    first=$!
+    contender &
+    second=$!
+    wait "$first" "$second"
+
+    [ "$(wc -l <"$barrier/winners")" -eq 1 ]
+}
+
 @test "blocked shell conflict prevents independent vim mutation" {
     printf '# >>> workseed >>>\n# <<< workseed <<<\n# >>> workseed >>>\n# <<< workseed <<<\n' >"$HOME/.bashrc"
     printf 'new vim\n' >"$HOME/source.vim"

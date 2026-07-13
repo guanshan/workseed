@@ -17,6 +17,21 @@ setup() {
     [[ "$output" == *"vMAJOR.MINOR.PATCH"* ]]
 }
 
+@test "bootstrap rejects separators that only resemble semantic versions" {
+    for version in v1x.2.3 v1.2x.3 v1.2.3x v1..3 v01.2.3 v1.2.3-rc..1 v1.2.3+build; do
+        run sh "$REPO_ROOT/bootstrap.sh" --version "$version" --yes
+        [ "$status" -eq 2 ]
+    done
+}
+
+@test "bootstrap accepts a semantic prerelease tag" {
+    printf '#!/bin/sh\nprintf Other\\n\n' >"$BATS_TEST_TMPDIR/mock/uname"
+    chmod +x "$BATS_TEST_TMPDIR/mock/uname"
+    run env PATH="$BATS_TEST_TMPDIR/mock:/usr/bin:/bin" /bin/sh "$REPO_ROOT/bootstrap.sh" --version v1.2.3-rc.1 --yes
+    [ "$status" -eq 3 ]
+    [[ "$output" != *'vMAJOR.MINOR.PATCH'* ]]
+}
+
 @test "launcher reports blocked when modern bash is unavailable" {
     mkdir "$BATS_TEST_TMPDIR/empty"
     run env PATH="$BATS_TEST_TMPDIR/empty" WORKSEED_BASH=/missing /bin/sh "$REPO_ROOT/workseed" version

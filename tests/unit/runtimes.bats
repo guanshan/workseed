@@ -73,7 +73,7 @@ setup() {
 
 @test "intel mac auto pnpm method uses npm" {
     export WORKSEED_FORCE_MISSING=pnpm,corepack
-    printf '#!/bin/sh\nexit 0\n' >"$BATS_TEST_TMPDIR/mock/fnm"
+    printf '#!/bin/sh\ncase "$1" in current) echo v24.0.0;; esac\n' >"$BATS_TEST_TMPDIR/mock/fnm"
     printf '#!/bin/sh\nexit 0\n' >"$BATS_TEST_TMPDIR/mock/node"
     chmod +x "$BATS_TEST_TMPDIR/mock/fnm" "$BATS_TEST_TMPDIR/mock/node"
     ws_runtime_install_pnpm() { printf '%s' "$1"; }
@@ -85,7 +85,7 @@ setup() {
 
 @test "node step never invokes corepack" {
     printf '#!/bin/sh\necho invoked >>"%s"\n' "$BATS_TEST_TMPDIR/corepack-called" >"$BATS_TEST_TMPDIR/mock/corepack"
-    printf '#!/bin/sh\nexit 0\n' >"$BATS_TEST_TMPDIR/mock/fnm"
+    printf '#!/bin/sh\ncase "$1" in current) echo v24.0.0;; esac\n' >"$BATS_TEST_TMPDIR/mock/fnm"
     printf '#!/bin/sh\nexit 0\n' >"$BATS_TEST_TMPDIR/mock/node"
     printf '#!/bin/sh\nexit 0\n' >"$BATS_TEST_TMPDIR/mock/pnpm"
     chmod +x "$BATS_TEST_TMPDIR/mock/"*

@@ -26,6 +26,8 @@ setup() { export REPO_ROOT="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)"; }
     [[ "$ci" == *'ubuntu-24.04-arm'* ]]
     [[ "$ci" == *'check-binary-assets.sh'* ]]
     [[ "$ci" == *'ripgrep'* ]]
+    [[ "$ci" == *"if: runner.os == 'macOS'"* ]]
+    [[ "$ci" == *'run: make test-native'* ]]
     [[ "$ci" != *'actions/checkout@v4'* ]]
     [[ "$ci" == *'actions/checkout@v7'* ]]
 }
@@ -42,6 +44,8 @@ setup() { export REPO_ROOT="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)"; }
     [[ "$ci" == *'"$XDG_DATA_HOME/fnm/fnm" env --shell bash'* ]]
     [[ "$ci" == *'export PNPM_HOME="$XDG_DATA_HOME/pnpm"'* ]]
     [[ "$ci" == *'export PATH="$PNPM_HOME/bin:$PATH"'* ]]
+    [[ "$ci" == *'VIMRC_MODE=copy'* ]]
+    [[ "$ci" == *'cmp "$HOME/source.vim" "$HOME/.vimrc"'* ]]
     for command in 'fnm --version' 'node --version' 'npm --version' 'pnpm --version'; do
         [[ "$ci" == *"$command"* ]]
     done
@@ -81,6 +85,7 @@ setup() { export REPO_ROOT="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)"; }
     [[ "$release" == *'sha256sum'* ]]
     [[ "$release" == *'VERSION'* ]]
     [[ "$release" == *'actions/checkout@v7'* ]]
+    [[ "$release" == *'^v(0|[1-9][0-9]*)'* ]]
     [[ "$release" == *'sh dist/bootstrap.sh --version "$TAG" --yes'* ]]
     [[ "$release" == *'"$HOME/.local/bin/workseed" version'* ]]
     [ "$(grep -c 'VERSION_VALUE=$(cat VERSION)' "$REPO_ROOT/.github/workflows/release.yml")" -eq 2 ]

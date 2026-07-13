@@ -26,13 +26,11 @@ while [ "$#" -gt 0 ]; do
     esac
     shift
 done
-case $VERSION in
-    v[0-9]*.[0-9]*.[0-9]*) ;;
-    *)
-        echo "FAIL --version must be vMAJOR.MINOR.PATCH" >&2
-        exit 2
-        ;;
-esac
+
+printf '%s\n' "$VERSION" | grep -Eq '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$' || {
+    echo "FAIL --version must be vMAJOR.MINOR.PATCH" >&2
+    exit 2
+}
 
 download() {
     if command -v curl >/dev/null 2>&1; then

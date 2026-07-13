@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 ws_vim_config_plan() {
-    local mode=${WORKSEED_CONFIG_VIMRC_MODE:-skip} source=${WORKSEED_CONFIG_VIMRC_SOURCE:-} target=$HOME/.vimrc status action
+    local mode=${WORKSEED_CONFIG_VIMRC_MODE:-skip} source=${WORKSEED_CONFIG_VIMRC_SOURCE:-} target=$HOME/.vimrc status action display_source
     if [[ $mode == skip ]]; then
         status=skip
         action=preserve
@@ -17,7 +17,8 @@ ws_vim_config_plan() {
         status=configure
         action=$mode
     fi
-    printf '%s\t%s\t%s\t%s\tno\tVim configuration\n' "$status" "$target" "$action" "$source"
+    display_source=${source:--}
+    printf '%s\t%s\t%s\t%s\tno\tVim configuration\n' "$status" "$target" "$action" "$display_source"
 }
 
 ws_vim_config_apply() {

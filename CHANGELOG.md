@@ -4,6 +4,18 @@ All notable changes follow Keep a Changelog and Semantic Versioning.
 
 ## [Unreleased]
 
+### Fixed
+
+- Keep an empty `personal` Profile from generating a synthetic package installation row.
+- Preserve all six plan fields in JSON output when a configuration source is absent.
+- Claim the fallback lock directory atomically on systems without `flock`.
+- Isolate runtime tests from host-installed Node.js tools.
+- Reject malformed bootstrap version strings that only resemble SemVer tags.
+
+### Changed
+
+- Run the full test suite in native macOS mode and apply an isolated personal configuration in macOS CI.
+
 ## [0.1.4] - 2026-07-12
 
 ### Fixed

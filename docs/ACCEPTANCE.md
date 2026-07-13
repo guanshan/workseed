@@ -1,6 +1,6 @@
 # 验收证据
 
-本页将 `docs/specs/workseed-design.md` 第 15 节的验收标准映射到自动化检查。`make check`、官方二进制资产检查和本地容器 smoke 已在实现工作区执行；标记为「CI」的 macOS 与 arm64 实机任务需要在代码进入 GitHub 后执行。
+本页将 `docs/specs/workseed-design.md` 第 15 节的验收标准映射到自动化检查。`make check`、官方二进制资产检查和本地容器 smoke 在实现工作区执行；macOS 与 arm64 实机任务由 GitHub CI 持续执行。
 
 | # | 验收项 | 证据 |
 | --- | --- | --- |
@@ -31,7 +31,8 @@
 
 ## 已执行结果
 
-- `make check`：ShellCheck、shfmt、分层、尺寸和 125 项 bats 测试通过。
+- `make check`：ShellCheck、shfmt、分层、尺寸和 130 项 bats 测试通过。
+- `make test-native`：完整 bats 测试集使用原生平台检测执行；macOS runner 不再强制进入 Linux 模式。
 - `scripts/dev/check-binary-assets.sh`：全部固定 Release 资产与 GitHub SHA-256 digest 通过。
 - YAML 解析：两个 workflow 与两个 Issue 表单通过。
 - 容器只读 smoke：Ubuntu 22.04/24.04、Debian 12/13、Fedora 43/44、Rocky Linux 9 通过。

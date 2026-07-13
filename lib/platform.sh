@@ -13,7 +13,7 @@ ws_platform_detect() {
         Darwin)
             WORKSEED_PLATFORM=macos
             WORKSEED_DISTRO=macos
-            WORKSEED_VERSION_ID=$(sw_vers -productVersion 2>/dev/null || printf 'unknown')
+            WORKSEED_VERSION_ID=${WORKSEED_TEST_MACOS_VERSION:-$(sw_vers -productVersion 2>/dev/null || printf 'unknown')}
             ;;
         Linux)
             WORKSEED_PLATFORM=linux

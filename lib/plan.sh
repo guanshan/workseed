@@ -54,6 +54,7 @@ ws_plan_tool_action() {
 ws_plan_generate() {
     local profiles=$1 tool command status action source platform_field resolved needs_sudo note tag
     resolved=$(ws_manifest_profiles "$profiles") || return 1
+    [[ -n $resolved ]] || return 0
     ws_manifest_dependencies_valid "$resolved" || return 1
     if [[ $WORKSEED_PLATFORM == macos ]]; then
         platform_field=macos
