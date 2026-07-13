@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2034 # Configuration globals are consumed by sourced modules.
 ws_config_defaults() {
-    WORKSEED_CONFIG_PROFILES=base,shell,node,python,containers
+    WORKSEED_CONFIG_PRESET=standard
+    WORKSEED_CONFIG_PROFILES=
+    WORKSEED_CONFIG_PRESET_SET=0
+    WORKSEED_CONFIG_PROFILES_SET=0
     WORKSEED_CONFIG_NODE_CHANNEL=lts
     WORKSEED_CONFIG_PNPM_INSTALL_METHOD=auto
     WORKSEED_CONFIG_PYTHON_REQUEST=stable
@@ -20,6 +23,7 @@ ws_config_validate_value() {
     local key=$1 value=$2 allowed=
     case "$key" in
         PROFILES | EXTRA_TOOLS | EXCLUDED_TOOLS) return 0 ;;
+        PRESET) allowed='basic standard full' ;;
         NODE_CHANNEL) allowed='lts' ;;
         PNPM_INSTALL_METHOD) allowed='auto standalone npm' ;;
         PYTHON_REQUEST) allowed='stable' ;;
@@ -58,5 +62,11 @@ ws_config_load() {
         fi
         ws_config_validate_value "$key" "$value" || return 1
         printf -v "WORKSEED_CONFIG_$key" '%s' "$value"
+        case "$key" in
+            PRESET) WORKSEED_CONFIG_PRESET_SET=1 ;;
+            PROFILES) WORKSEED_CONFIG_PROFILES_SET=1 ;;
+        esac
     done <"$path"
+    ((WORKSEED_CONFIG_PRESET_SET == 0 || WORKSEED_CONFIG_PROFILES_SET == 0)) || return 1
+    ((WORKSEED_CONFIG_PROFILES_SET == 0)) || [[ -n $WORKSEED_CONFIG_PROFILES ]]
 }

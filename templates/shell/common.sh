@@ -21,6 +21,7 @@ esac
 if command -v fnm >/dev/null 2>&1; then eval "$(fnm env --use-on-cd --shell "$WORKSEED_SHELL")"; fi
 if command -v zoxide >/dev/null 2>&1; then eval "$(zoxide init "$WORKSEED_SHELL")"; fi
 if command -v direnv >/dev/null 2>&1; then eval "$(direnv hook "$WORKSEED_SHELL")"; fi
+[ -f "$WORKSEED_SHELL_DIR/interactive.sh" ] && . "$WORKSEED_SHELL_DIR/interactive.sh"
 alias ll >/dev/null 2>&1 || alias ll='ls -lah'
 alias la >/dev/null 2>&1 || alias la='ls -A'
 alias lt >/dev/null 2>&1 || alias lt='ls -lahtr'

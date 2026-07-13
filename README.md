@@ -34,11 +34,28 @@ cd workseed
 
 ## Commands
 
-`doctor` checks the machine without modification. `plan` previews resolved actions. `apply` regenerates and freezes a plan before confirmation. `restore` restores configuration files but never uninstalls software. `list-tools`, `version`, and `help` provide reference information. Doctor and plan support `--json`.
+`doctor` checks the machine without modification. `plan` previews resolved actions. `apply` regenerates and freezes a plan before confirmation. `restore` restores configuration files but never uninstalls software. `list-tools`, `version`, and `help` provide reference information. Doctor and plan support `--json`; plan, apply, and list-tools accept either `--preset` or `--profile`.
+
+## Presets
+
+Presets are named Profile combinations. The default is `standard`, preserving the existing `workseed apply` behavior.
+
+| Preset | Profiles | Purpose |
+| --- | --- | --- |
+| `basic` | `base,shell` | Core system and terminal tools |
+| `standard` | `base,shell,node,python,containers` | Default development environment |
+| `full` | `base,shell,node,python,containers,interactive,extras` | Standard environment plus Starship and optional runtimes/editors |
+
+```sh
+./workseed plan --preset full
+./workseed apply --preset full
+```
+
+The `full` Preset does not include `ops` or `personal`; select those Profiles explicitly. `--preset` and `--profile` are mutually exclusive.
 
 ## Profiles and installed software
 
-Workseed installs only missing items. The default Profiles are `base,shell,node,python,containers`; `ops` and `extras` are opt-in. Manifest names are shown below because Homebrew, APT, and DNF package names differ.
+Workseed installs only missing items. The `standard` Preset enables `base,shell,node,python,containers`; the remaining Profiles are opt-in or included through `full`. Manifest names are shown below because Homebrew, APT, and DNF package names differ.
 
 | Profile | Enabled | Software and tools |
 | --- | --- | --- |
@@ -47,11 +64,14 @@ Workseed installs only missing items. The default Profiles are `base,shell,node,
 | `node` | Default | `fnm`, `node`, `npm`, `pnpm`, `corepack` |
 | `python` | Default | `uv`, `python` |
 | `containers` | Default | `docker-repo-tools`, `docker`, `buildx`, `compose` |
+| `interactive` | `full` | `fontconfig`, `nerd-font`, `starship` |
 | `ops` | Opt-in | `nmap`, `tcpdump`, `mtr`, `socat`, `iperf3`, `iotop`, `sysstat` |
 | `extras` | Opt-in | `rust`, `bun`, `gh`, `neovim` |
 | `personal` | Opt-in | Empty by default; add tools with `EXTRA_TOOLS` in the configuration file. |
 
 `build-toolchain` represents Xcode Command Line Tools on macOS and the corresponding compiler/build packages on Linux. Node.js is installed through fnm; npm and corepack are supplied with Node.js, while pnpm is installed separately when missing. On macOS, Docker Desktop supplies Docker, buildx, and Compose; `docker-repo-tools` applies only to supported Linux distributions. The `ops` Profile skips `iotop` and `sysstat` on macOS.
+
+The `interactive` Profile preserves any detected Nerd Font. Otherwise it installs FiraCode Nerd Font, then enables Starship for Bash and Zsh through Workseed's managed shell files. Workseed does not overwrite `starship.toml` or change the selected font in a terminal application.
 
 ## Docker behavior
 
@@ -59,9 +79,9 @@ Workseed preserves a healthy Docker installation. A stopped daemon or socket per
 
 ## Configuration and recovery
 
-Copy `config.example.conf` to `${XDG_CONFIG_HOME:-$HOME/.config}/workseed/config.conf`. The parser accepts only documented `KEY=VALUE` entries and never executes the file. Every modified configuration file is backed up under `${XDG_STATE_HOME:-$HOME/.local/state}/workseed/runs/`. Restore refuses files changed after apply.
+Copy `config.example.conf` to `${XDG_CONFIG_HOME:-$HOME/.config}/workseed/config.conf`. Select a named combination with `PRESET`, or replace it with an explicit `PROFILES` value; the two keys cannot appear together. The parser accepts only documented `KEY=VALUE` entries and never executes the file. Every modified configuration file is backed up under `${XDG_STATE_HOME:-$HOME/.local/state}/workseed/runs/`. Restore refuses files changed after apply.
 
-Downloaded release assets are verified with SHA-256 when an upstream digest is available. A digest published through the same release process detects corruption and unexpected asset replacement, but it does not prove source authenticity if the upstream account or release process is compromised.
+Directly downloaded release assets are verified against SHA-256 values pinned in the manifests. Workseed records the upstream digest when one is available; otherwise the reviewed release asset is hashed before its value is pinned. These checks detect corruption and unexpected asset replacement, but do not prove source authenticity if the upstream account or release process is compromised.
 
 ## Development
 

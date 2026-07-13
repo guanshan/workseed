@@ -18,4 +18,18 @@ while IFS=$'\t' read -r name _platform arch repository tag asset _format _member
         failed=1
     fi
 done <"$ROOT/manifests/binaries.tsv"
+while IFS=$'\t' read -r name repository tag asset _family expected; do
+    [[ $name == name ]] && continue
+    payload=$TEMP/$name-$asset
+    curl -fsSL "https://github.com/$repository/releases/download/$tag/$asset" -o "$payload"
+    if command -v sha256sum >/dev/null 2>&1; then
+        actual=$(sha256sum "$payload" | awk '{print $1}')
+    else
+        actual=$(shasum -a 256 "$payload" | awk '{print $1}')
+    fi
+    if [[ $actual != "$expected" ]]; then
+        printf 'font checksum drift: %s %s\n' "$name" "$asset" >&2
+        failed=1
+    fi
+done <"$ROOT/manifests/fonts.tsv"
 exit "$failed"

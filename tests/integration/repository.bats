@@ -72,7 +72,7 @@ setup() { export REPO_ROOT="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)"; }
 @test "original specification accepts the implemented JSON command surface" {
     spec=$(cat "$REPO_ROOT/docs/specs/workseed-design.md")
     [[ "$spec" == *'workseed doctor [--json]'* ]]
-    [[ "$spec" == *'workseed plan [--profile <names>] [--config <path>] [--json]'* ]]
+    [[ "$spec" == *'workseed plan [--preset <name> | --profile <names>] [--config <path>] [--json]'* ]]
     [[ "$spec" == *'仅 `doctor` 和 `plan` 接受 `--json`'* ]]
     [[ "$spec" != *'P0 不暴露可用的 `--json`'* ]]
     [[ "$spec" != *'P1 再加入稳定 JSON 输出'* ]]

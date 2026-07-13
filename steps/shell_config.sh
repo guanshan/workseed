@@ -65,8 +65,9 @@ ws_shell_config_install_file() {
 }
 
 ws_shell_config_plan() {
-    local config_dir=${XDG_CONFIG_HOME:-$HOME/.config}/workseed/shell name target status rc count
-    for name in common bash zsh; do
+    local profiles=${1:-} config_dir=${XDG_CONFIG_HOME:-$HOME/.config}/workseed/shell name target status rc count names='common bash zsh'
+    [[ $profiles == *interactive* ]] && names+=' interactive'
+    for name in $names; do
         target=$config_dir/$name.sh
         [[ -f $target ]] && cmp -s "$WORKSEED_ROOT/templates/shell/$name.sh" "$target" && status=keep || status=configure
         printf '%s\t%s\t%s\ttemplate\tno\tmanaged shell file\n' "$status" "$target" "$([[ $status == keep ]] && echo preserve || echo write)"
@@ -91,10 +92,11 @@ ws_shell_config_plan() {
 }
 
 ws_shell_config_apply() {
-    local config_dir=${XDG_CONFIG_HOME:-$HOME/.config}/workseed/shell
+    local profiles=${1:-} config_dir=${XDG_CONFIG_HOME:-$HOME/.config}/workseed/shell names='common bash zsh'
     mkdir -p "$config_dir"
     local name temporary
-    for name in common bash zsh; do ws_shell_config_install_file "$WORKSEED_ROOT/templates/shell/$name.sh" "$config_dir/$name.sh" || return 1; done
+    [[ $profiles == *interactive* ]] && names+=' interactive'
+    for name in $names; do ws_shell_config_install_file "$WORKSEED_ROOT/templates/shell/$name.sh" "$config_dir/$name.sh" || return 1; done
     if command -v fzf >/dev/null 2>&1; then
         for name in bash zsh; do
             temporary=$(mktemp)

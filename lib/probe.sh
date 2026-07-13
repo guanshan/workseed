@@ -2,6 +2,10 @@
 ws_probe_command() { command -v "$1" >/dev/null 2>&1; }
 ws_probe_tool_state() {
     local name=$1 command candidate
+    if [[ $name == nerd-font ]]; then
+        ws_probe_nerd_font
+        return
+    fi
     if [[ $name == compose ]]; then
         docker compose version >/dev/null 2>&1 && printf 'healthy\n' || printf 'missing\n'
         return
@@ -29,6 +33,30 @@ ws_probe_tool_state() {
         return
     }
     if ws_probe_health "$name" "$candidate"; then printf 'healthy\n'; else printf 'broken\n'; fi
+}
+
+ws_probe_nerd_font() {
+    local path
+    [[ ",${WORKSEED_FORCE_MISSING:-}," == *",nerd-font,"* ]] && {
+        printf 'missing\n'
+        return
+    }
+    if command -v fc-list >/dev/null 2>&1 && fc-list : family 2>/dev/null | grep -i 'Nerd Font' >/dev/null; then
+        printf 'healthy\n'
+        return
+    fi
+    for path in \
+        "$HOME/Library/Fonts/"*NerdFont*.ttf \
+        "/Library/Fonts/"*NerdFont*.ttf \
+        "${XDG_DATA_HOME:-$HOME/.local/share}/fonts/"*NerdFont*.ttf \
+        "${XDG_DATA_HOME:-$HOME/.local/share}/fonts/workseed/"*/*NerdFont*.ttf \
+        "$HOME/.fonts/"*NerdFont*.ttf; do
+        if [[ -f $path ]]; then
+            printf 'healthy\n'
+            return
+        fi
+    done
+    printf 'missing\n'
 }
 
 ws_probe_health() {

@@ -15,6 +15,13 @@ ws_manifest_profiles() {
     done < <(tr ',' '\n' <<<"$tools" | awk '!seen[$0]++')
 }
 
+ws_manifest_preset() {
+    local name=$1 profiles
+    profiles=$(awk -F= -v n="$name" '$1==n {print $2; exit}' "$WORKSEED_ROOT/manifests/presets.conf")
+    [[ -n $profiles ]] || return 1
+    printf '%s\n' "$profiles"
+}
+
 ws_manifest_validate_list() {
     local list=$1 item
     while IFS= read -r item; do
@@ -31,6 +38,16 @@ ws_manifest_field() {
 ws_manifest_binary_tag() {
     local name=$1 platform=$2 arch=$3
     awk -F '\t' -v n="$name" -v p="$platform" -v a="$arch" 'NR>1&&$1==n&&$2==p&&$3==a{print $5;exit}' "$WORKSEED_ROOT/manifests/binaries.tsv"
+}
+
+ws_manifest_font_row() {
+    local name=$1
+    awk -F '\t' -v n="$name" 'NR>1 && $1==n {print; exit}' "$WORKSEED_ROOT/manifests/fonts.tsv"
+}
+
+ws_manifest_font_tag() {
+    local name=$1
+    awk -F '\t' -v n="$name" 'NR>1 && $1==n {print $3; exit}' "$WORKSEED_ROOT/manifests/fonts.tsv"
 }
 
 ws_manifest_dependencies_valid() {

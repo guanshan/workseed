@@ -15,6 +15,8 @@ yq	linux	x86_64	mikefarah/yq	v4.53.3	yq_linux_amd64	raw	yq_linux_amd64	yq	fa52a4
 yq	linux	arm64	mikefarah/yq	v4.53.3	yq_linux_arm64	raw	yq_linux_arm64	yq	578648e463a11c1b6db6010cbf41eafed6bee79466fcffa1bb446672cf7945ea
 tlrc	linux	x86_64	tldr-pages/tlrc	v1.13.1	tlrc-v1.13.1-x86_64-unknown-linux-gnu.tar.gz	tar.gz	tldr	tldr	a0d7d963f2bced8a4fa7ab1a42f24140abdb40ba6033f0996dea2e826e341819
 tlrc	linux	arm64	tldr-pages/tlrc	v1.13.1	tlrc-v1.13.1-aarch64-unknown-linux-gnu.tar.gz	tar.gz	tldr	tldr	b58399caf415f9acf35e1079d404458abea1ca098dcdb273363d1966428363cb
+starship	linux	x86_64	starship/starship	v1.26.0	starship-x86_64-unknown-linux-musl.tar.gz	tar.gz	starship	starship	b7c232b0e8249d8e55a40beb79c5c43a7d370f3f9408bd215deb0170daeaadf3
+starship	linux	arm64	starship/starship	v1.26.0	starship-aarch64-unknown-linux-musl.tar.gz	tar.gz	starship	starship	dc30189378d2f2e287384e8a692d3f95ad1df64cf0e8c36aa9201516028aed6b
 bun	linux	x86_64	oven-sh/bun	bun-v1.3.14	bun-linux-x64.zip	zip	bun-linux-x64/bun	bun	951ee2aee855f08595aeec6225226a298d3fea83a3dcd6465c09cbccdf7e848f
 bun	linux	arm64	oven-sh/bun	bun-v1.3.14	bun-linux-aarch64.zip	zip	bun-linux-aarch64/bun	bun	a27ffb63a8310375836e0d6f668ae17fa8d8d18b88c37c821c65331973a19a3b
 bun	macos	x86_64	oven-sh/bun	bun-v1.3.14	bun-darwin-x64.zip	zip	bun-darwin-x64/bun	bun	4183df3374623e5bab315c547cfa0974533cd457d86b73b639f7a87974cd6633

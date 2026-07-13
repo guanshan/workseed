@@ -10,7 +10,7 @@ ws_system_packages_apply() {
     local adapter=$1 plan=$2 status _tool _action package _sudo _note part
     local -a packages=()
     while IFS=$'\t' read -r status _tool _action package _sudo _note; do
-        [[ $status == install && $package != - && $package != binary:* && $package != runtime:* && $package != bundled:* && $package != diagnostic ]] || continue
+        [[ $status == install && $package != - && $package != binary:* && $package != font:* && $package != runtime:* && $package != bundled:* && $package != diagnostic ]] || continue
         while IFS= read -r part; do
             [[ -n $part ]] || continue
             [[ " ${packages[*]} " == *" $part "* ]] || packages+=("$part")

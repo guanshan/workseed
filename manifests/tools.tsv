@@ -45,6 +45,9 @@ docker-repo-tools	containers	dnf	-	-	dnf-plugins-core	containers	dnf-config-mana
 docker	containers	docker	cask:docker	docker-ce,docker-ce-cli,containerd.io,docker-buildx-plugin,docker-compose-plugin	docker-ce,docker-ce-cli,containerd.io,docker-buildx-plugin,docker-compose-plugin	containers	auto	docker-repo-tools
 buildx	containers	docker	component:desktop	docker-buildx-plugin	docker-buildx-plugin	containers	auto	docker
 compose	containers	docker	component:desktop	docker-compose-plugin	docker-compose-plugin	containers	auto	docker
+fontconfig	interactive	fc-cache	-	fontconfig	fontconfig	interactive	auto	-
+nerd-font	interactive	FiraCodeNerdFont-Regular.ttf	cask:font-fira-code-nerd-font	font:firacode-nerd-font	font:firacode-nerd-font	interactive	font	fontconfig
+starship	interactive	starship	starship	binary:starship	binary:starship	interactive	auto	nerd-font
 nmap	ops	nmap	nmap	nmap	nmap	ops	auto	-
 tcpdump	ops	tcpdump	tcpdump	tcpdump	tcpdump	ops	auto	-
 mtr	ops	mtr	mtr	mtr-tiny	mtr	ops	auto	-

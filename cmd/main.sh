@@ -6,7 +6,7 @@ for file in output error platform config manifest probe plan state lock; do
     # shellcheck source=/dev/null
     source "$WORKSEED_ROOT/lib/$file.sh"
 done
-for file in system_packages binaries compat shell_config vim_config git_config node python docker extras doctor_checks prerequisites; do
+for file in system_packages fonts binaries compat shell_config vim_config git_config node python docker extras doctor_checks prerequisites; do
     # shellcheck source=/dev/null
     source "$WORKSEED_ROOT/steps/$file.sh"
 done
@@ -18,6 +18,12 @@ done
 ws_main_help() {
     cat <<'EOF'
 Usage: workseed <doctor|plan|apply|restore|list-tools|version|help> [options]
+
+  workseed doctor [--json]
+  workseed plan [--preset <name> | --profile <names>] [--config <path>] [--json]
+  workseed apply [--preset <name> | --profile <names>] [--config <path>] [--yes]
+  workseed restore [--run <id>] [--yes]
+  workseed list-tools [--preset <name> | --profile <names>] [--platform <name>]
 EOF
 }
 

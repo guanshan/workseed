@@ -8,8 +8,8 @@ ws_apply_mark_failure() {
 
 ws_apply_config_steps() {
     local profiles=$1
-    if [[ $profiles == *shell* ]]; then
-        if ws_shell_config_apply; then ws_apply_result "done" shell-config; else ws_apply_mark_failure "shell configuration conflict"; fi
+    if [[ $profiles == *shell* || $profiles == *interactive* ]]; then
+        if ws_shell_config_apply "$profiles"; then ws_apply_result "done" shell-config; else ws_apply_mark_failure "shell configuration conflict"; fi
     fi
     if ws_vim_config_apply; then ws_apply_result "done" vim-config; else ws_apply_mark_failure "vim configuration failed"; fi
     if ws_git_config_apply "$WORKSEED_CONFIG_GIT_DELTA" "$WORKSEED_ARG_YES"; then ws_apply_result "done" git-config; else ws_apply_mark_failure "Git configuration failed"; fi
@@ -42,6 +42,14 @@ ws_apply_system_steps() {
     fi
     if [[ $profiles == *containers* ]]; then ws_docker_prepare "$WORKSEED_PLATFORM" "$WORKSEED_DISTRO" || ws_apply_mark_failure "Docker repository setup failed"; fi
     if ws_system_packages_apply "$adapter" "$WORKSEED_PLAN"; then ws_apply_result "done" system-packages "$adapter"; else ws_apply_mark_failure "system package installation failed"; fi
+    local font_tool font_version font_source font_sha
+    if ws_fonts_apply "$WORKSEED_PLAN"; then
+        while IFS=$'\t' read -r font_tool font_version font_source font_sha; do
+            [[ -n $font_tool ]] && ws_apply_result "done" "font:$font_tool" "$font_version $font_source sha256:$font_sha"
+        done <<<"${WORKSEED_FONT_RESULTS:-}"
+    else
+        ws_apply_mark_failure "font installation failed"
+    fi
     ws_binaries_apply "$WORKSEED_PLATFORM" "$WORKSEED_ARCH" "$WORKSEED_PLAN" || binary_failed=1
     local binary_tool binary_version binary_source binary_sha
     while IFS=$'\t' read -r binary_tool binary_version binary_source binary_sha; do
@@ -83,7 +91,7 @@ ws_apply_run() {
         ws_output_status FAIL "cannot record plan"
         return 1
     }
-    local profiles=${WORKSEED_ARG_PROFILE:-$WORKSEED_CONFIG_PROFILES}
+    local profiles=$WORKSEED_RESOLVED_PROFILES
     WORKSEED_APPLY_FAILURES=0
     if [[ ${WORKSEED_TEST_MODE:-0} == 1 ]]; then ws_apply_config_steps "$profiles"; else ws_apply_system_steps "$profiles"; fi
     if ((WORKSEED_APPLY_FAILURES)); then

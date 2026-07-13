@@ -68,10 +68,13 @@ ws_plan_generate() {
         source=$(ws_manifest_field "$tool" "$platform_field")
         IFS=$'\t' read -r status action source command < <(ws_plan_tool_action "$tool" "$source" "$command")
         needs_sudo=no
-        [[ $status == install && $source != - && $source != binary:* && $source != runtime:* && $source != bundled:* && $source != diagnostic && $platform_field != macos ]] && needs_sudo=yes
+        [[ $status == install && $source != - && $source != binary:* && $source != font:* && $source != runtime:* && $source != bundled:* && $source != diagnostic && $platform_field != macos ]] && needs_sudo=yes
         note="command=$command"
         if [[ $source == binary:* ]]; then
             tag=$(ws_manifest_binary_tag "$tool" "$WORKSEED_PLATFORM" "$WORKSEED_ARCH")
+            note+=";version=$tag"
+        elif [[ $source == font:* ]]; then
+            tag=$(ws_manifest_font_tag "${source#font:}")
             note+=";version=$tag"
         fi
         printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$status" "$tool" "$action" "$source" "$needs_sudo" "$note"

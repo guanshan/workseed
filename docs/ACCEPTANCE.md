@@ -21,7 +21,7 @@
 | 15 | Corepack 只读诊断 | `tests/unit/runtimes.bats`、`steps/doctor_checks.sh` |
 | 16 | 固定 tag、归档和 checksum Release | `.github/workflows/release.yml`、`tests/integration/repository.bats` |
 | 17 | delta prompt 非交互跳过 | `tests/unit/git_config.bats` |
-| 18 | bats、系统矩阵与二进制映射进入 CI | `.github/workflows/ci.yml`、`scripts/dev/check-binary-assets.sh`、arm64 CI job |
+| 18 | bats、系统矩阵与 Release 资产映射进入 CI | `.github/workflows/ci.yml`、`scripts/dev/check-binary-assets.sh`、arm64 CI job |
 | 19 | 开源协作文件完整 | `tests/integration/repository.bats` |
 | 20 | XDG 目录分离 | `lib/state.sh`、`lib/lock.sh`、`adapters/binary_release.sh`、`steps/shell_config.sh`、`bootstrap.sh` |
 | 21 | 退出码 0/1/2/3 稳定 | `tests/unit/exit_codes.bats`、`tests/unit/prerequisites.bats`、`tests/unit/executor.bats` |
@@ -31,9 +31,9 @@
 
 ## 已执行结果
 
-- `make check`：ShellCheck、shfmt、分层、尺寸和 152 项 Bats 测试通过。
+- `make check`：ShellCheck、shfmt、分层、尺寸和 164 项 Bats 测试通过。
 - `make test-native`：完整 bats 测试集使用原生平台检测执行；macOS runner 不再强制进入 Linux 模式。
-- `scripts/dev/check-binary-assets.sh`：全部固定 Release 资产与 GitHub SHA-256 digest 通过。
+- `scripts/dev/check-binary-assets.sh`：固定的可执行文件与字体 Release 资产通过 SHA-256 校验。
 - YAML 解析：两个 workflow 与两个 Issue 表单通过。
 - 容器只读 smoke：Ubuntu 22.04/24.04、Debian 12/13、Fedora 43/44、Rocky Linux 9 通过。
 - 容器受控安装：Debian 12 的 `base` Profile 通过；Fedora 44 因当前镜像站元数据校验与 HTTP 403 中断，未形成 Workseed 映射失败证据。

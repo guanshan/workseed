@@ -4,6 +4,11 @@ All notable changes follow Keep a Changelog and Semantic Versioning.
 
 ## [Unreleased]
 
+### Added
+
+- Add `basic`, `standard`, and `full` Presets while preserving the existing default Profile selection.
+- Add an opt-in `interactive` Profile that installs Starship and a Nerd Font when needed, then enables Starship through managed Bash and Zsh configuration.
+
 ## [0.1.5] - 2026-07-13
 
 ### Fixed

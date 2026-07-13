@@ -169,7 +169,7 @@ cd workseed
 
 ### 5.1 Profile 模型
 
-Workseed 使用组合式 Profile，不用单个「全装」开关掩盖工具用途。
+Workseed 使用组合式 Profile，并提供透明映射到 Profile 的 Preset。Preset 不引入独立安装逻辑。
 
 | Profile | 默认启用 | 用途 |
 | --- | --- | --- |
@@ -178,6 +178,7 @@ Workseed 使用组合式 Profile，不用单个「全装」开关掩盖工具用
 | `node` | 是 | fnm、Node.js LTS、npm、pnpm；Corepack 仅兼容检测 |
 | `python` | 是 | uv 和 uv 管理的 Python |
 | `containers` | 是 | Docker Engine / Desktop、CLI、Buildx 和 Compose |
+| `interactive` | 否 | FiraCode Nerd Font 与 Starship 提示符 |
 | `ops` | 否 | 网络排障、抓包、吞吐测试和 Linux 性能分析 |
 | `extras` | 否 | Rust、Bun、GitHub CLI、Neovim 等扩展能力 |
 | `personal` | 否 | 仓库外的个人 dotfiles 与 Git 身份配置 |
@@ -187,6 +188,16 @@ Workseed 使用组合式 Profile，不用单个「全装」开关掩盖工具用
 ```text
 base,shell,node,python,containers
 ```
+
+Preset 映射固定为：
+
+```text
+basic=base,shell
+standard=base,shell,node,python,containers
+full=base,shell,node,python,containers,interactive,extras
+```
+
+不带 `--preset` 或 `--profile` 的 plan 与 apply 使用 `standard`。`full` 不包含 `ops` 或 `personal`。
 
 ### 5.2 默认工具
 
@@ -328,10 +339,10 @@ Linux 安装完成后，启动 Docker systemd 服务属于计划中的独立动�
 
 ```text
 workseed doctor [--json]
-workseed plan [--profile <names>] [--config <path>] [--json]
-workseed apply [--profile <names>] [--config <path>] [--yes]
+workseed plan [--preset <name> | --profile <names>] [--config <path>] [--json]
+workseed apply [--preset <name> | --profile <names>] [--config <path>] [--yes]
 workseed restore [--run <id>] [--yes]
-workseed list-tools [--profile <name>] [--platform <name>]
+workseed list-tools [--preset <name> | --profile <names>] [--platform <name>]
 workseed version
 workseed help
 ```
@@ -391,7 +402,7 @@ ${XDG_CONFIG_HOME:-$HOME/.config}/workseed/config.conf
 配置文件采用受限的 `KEY=VALUE` 格式，由 Workseed 自行解析，不通过 `source` 执行。首个版本支持以下字段：
 
 ```ini
-PROFILES=base,shell,node,python,containers
+PRESET=standard
 NODE_CHANNEL=lts
 PNPM_INSTALL_METHOD=auto
 PYTHON_REQUEST=stable
@@ -412,6 +423,7 @@ EXCLUDED_TOOLS=
 - 重复键必须报错。
 - 路径支持 `$HOME` 前缀，但不执行命令替换、反引号或任意 Shell 表达式。
 - `EXTRA_TOOLS` 只能引用清单中已定义的逻辑工具名，不能直接拼接系统包名。
+- `PRESET` 只接受 `basic`、`standard`、`full`；需要自定义组合时改用 `PROFILES`，两个键不能同时出现。
 - 配置文件不得包含密码、token、registry 凭据或私钥。
 - `DOCKER_GROUP` 首个版本只接受 `never`；加入 Docker 用户组必须由开发者人工执行。
 - `GIT_DELTA` 只接受 `prompt`、`enable`、`disable`。`prompt` 在非交互环境中的行为按 §7.3 处理。
@@ -428,6 +440,7 @@ Workseed 管理以下文件：
 ~/.config/workseed/shell/common.sh
 ~/.config/workseed/shell/bash.sh
 ~/.config/workseed/shell/zsh.sh
+~/.config/workseed/shell/interactive.sh
 ```
 
 `.bashrc` 和 `.zshrc` 只加入一个带标记的加载块：
@@ -592,17 +605,22 @@ workseed/
 │   └── lock.sh
 ├── manifests/                        # 纯数据，不含流程逻辑
 │   ├── tools.tsv
+│   ├── binaries.tsv
+│   ├── fonts.tsv
+│   ├── presets.conf
 │   └── profiles.conf
 ├── adapters/                         # 主引擎安装和系统通道；允许受控 sudo / 网络
 │   ├── brew.sh
 │   ├── apt.sh
 │   ├── dnf.sh
 │   ├── binary.sh
+│   ├── font_release.sh
 │   └── system.sh
 ├── steps/                            # 领域编排；调用 adapters 和 lib
 │   ├── node.sh
 │   ├── python.sh
 │   ├── docker.sh
+│   ├── fonts.sh
 │   ├── shell_config.sh
 │   ├── git_config.sh
 │   └── vim_config.sh
@@ -616,6 +634,7 @@ workseed/
 ├── templates/shell/
 │   ├── common.sh
 │   ├── bash.sh
+│   ├── interactive.sh
 │   └── zsh.sh
 ├── tests/
 │   ├── unit/                         # 与 lib/adapters/steps/cmd 目录一一对应
@@ -677,7 +696,7 @@ workseed/
 - 跨模块全局变量必须使用 `WORKSEED_*`，初始化后尽量设为 `readonly`。
 - 函数内部变量默认使用 `local`，不得创建无前缀的隐式全局变量。
 
-新增工具只有一条标准流程：在 `manifests/tools.tsv` 增加一行，必要时在 `lib/probe.sh` 增加 `ws_probe_*` 函数，并补充对应测试。TSV 字段至少包含逻辑名、类别、Profile、各平台包名、命令名、probe 函数标识和二进制资产映射。probe 字段只是函数标识，不在 manifest 中保存可执行 Shell。源代码中的平台包名出现在 manifest 之外视为架构违规。
+新增工具只有一条标准流程：在 `manifests/tools.tsv` 增加一行，必要时在 `lib/probe.sh` 增加 `ws_probe_*` 函数，并补充对应测试。TSV 字段至少包含逻辑名、类别、Profile、各平台包名、命令名、probe 函数标识和资产映射。可执行二进制与字体资产分别记录在 `manifests/binaries.tsv` 和 `manifests/fonts.tsv`。probe 字段只是函数标识，不在 manifest 中保存可执行 Shell。源代码中的平台包名出现在 manifest 之外视为架构违规。
 
 副作用采用允许列表：
 
@@ -685,6 +704,7 @@ workseed/
 - `steps/*_config.sh` 是唯一允许修改 `.zshrc`、`.bashrc`、Git 和 Vim 用户配置的目录。
 - `lib/state.sh` 只能写 `XDG_STATE_HOME`，`lib/lock.sh` 只能写 `XDG_RUNTIME_DIR` 或安全临时目录；其他 `lib/` 文件不得产生持久写入。
 - `adapters/binary.sh` 只能写 Workseed 缓存、临时目录和明确的用户级安装前缀，不能修改 rc 文件。
+- `adapters/font_release.sh` 只能写 Workseed 缓存和用户字体目录，并可在安装完成后刷新用户字体缓存。
 
 `scripts/dev/check-size.sh` 检查入口小于 150 行、普通源码文件不超过 600 行、函数不超过 50 行。确有协议表或静态数据例外时必须使用集中 allowlist 并写明原因，不能在源文件中随意关闭检查。
 

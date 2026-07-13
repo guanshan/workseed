@@ -12,9 +12,16 @@ setup() {
 }
 
 @test "every binary fallback has both linux architectures" {
-    for tool in eza git-delta duf dust procs shfmt yq tlrc; do
+    for tool in eza git-delta duf dust procs shfmt yq tlrc starship; do
         [ "$(awk -F '\t' -v t="$tool" 'NR>1 && $1==t && $2=="linux" {n++} END{print n+0}' "$REPO_ROOT/manifests/binaries.tsv")" -eq 2 ]
     done
+}
+
+@test "font manifest pins a SHA-256 for every asset" {
+    header=$(head -n1 "$REPO_ROOT/manifests/fonts.tsv")
+    [ "$header" = $'name\trepository\ttag\tasset\tfamily\tsha256' ]
+    run awk -F '\t' 'NF != 6 || (NR > 1 && $6 !~ /^[0-9a-f]{64}$/) {print NR; bad=1} END{exit bad}' "$REPO_ROOT/manifests/fonts.tsv"
+    [ "$status" -eq 0 ]
 }
 
 @test "tool manifest has complete fixed-width schema" {
