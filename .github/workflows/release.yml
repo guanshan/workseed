@@ -5,15 +5,18 @@ on:
     tags: ['v*.*.*']
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   release:
+    permissions:
+      contents: write
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Validate release source
         shell: bash
         run: |
@@ -36,7 +39,21 @@ jobs:
           git archive --format=tar.gz --prefix="workseed-${TAG}/" -o "dist/workseed-${TAG}.tar.gz" "$GITHUB_SHA"
           cd dist
           sha256sum "workseed-${TAG}.tar.gz" > "workseed-${TAG}.tar.gz.sha256"
-      - name: Publish GitHub Release
+      - name: Create or update draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG=${GITHUB_REF_NAME}
+          prerelease=()
+          [[ "$TAG" != *-* ]] || prerelease+=(--prerelease)
+          if gh release view "$TAG" --json isDraft --jq '.isDraft' 2>/dev/null | grep -qx true; then
+            gh release upload "$TAG" dist/bootstrap.sh "dist/workseed-${TAG}.tar.gz" "dist/workseed-${TAG}.tar.gz.sha256" --clobber
+          else
+            gh release create "$TAG" dist/bootstrap.sh "dist/workseed-${TAG}.tar.gz" "dist/workseed-${TAG}.tar.gz.sha256" --draft --generate-notes "${prerelease[@]}"
+          fi
+      - name: Validate uploaded release assets and bootstrap
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -44,11 +61,23 @@ jobs:
           set -euo pipefail
           TAG=${GITHUB_REF_NAME}
           VERSION_VALUE=$(cat VERSION)
-          prerelease=()
-          [[ "$TAG" != *-* ]] || prerelease+=(--prerelease)
-          gh release create "$TAG" dist/bootstrap.sh "dist/workseed-${TAG}.tar.gz" "dist/workseed-${TAG}.tar.gz.sha256" --generate-notes "${prerelease[@]}"
-          curl -fLI "https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/bootstrap.sh"
-          curl -fLI "https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/workseed-${TAG}.tar.gz"
+          mkdir downloaded mock-bin
+          gh release download "$TAG" --dir downloaded
+          cmp dist/bootstrap.sh downloaded/bootstrap.sh
+          cmp "dist/workseed-${TAG}.tar.gz" "downloaded/workseed-${TAG}.tar.gz"
+          cmp "dist/workseed-${TAG}.tar.gz.sha256" "downloaded/workseed-${TAG}.tar.gz.sha256"
+          cat >mock-bin/curl <<'EOF'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          destination=
+          while (($#)); do
+            if [[ $1 == -o ]]; then destination=$2; shift 2; continue; fi
+            url=$1
+            shift
+          done
+          cp "$GITHUB_WORKSPACE/downloaded/${url##*/}" "$destination"
+          EOF
+          chmod +x mock-bin/curl
           export HOME="$RUNNER_TEMP/release-home"
           export XDG_CONFIG_HOME="$RUNNER_TEMP/release-config"
           export XDG_STATE_HOME="$RUNNER_TEMP/release-state"
@@ -56,6 +85,11 @@ jobs:
           export XDG_DATA_HOME="$RUNNER_TEMP/release-data"
           export XDG_RUNTIME_DIR="$RUNNER_TEMP/release-runtime"
           export WORKSEED_SKIP_PREREQUISITES=1
+          export PATH="$GITHUB_WORKSPACE/mock-bin:$PATH"
           mkdir -p "$HOME" "$XDG_RUNTIME_DIR"
-          sh dist/bootstrap.sh --version "$TAG" --yes
+          sh downloaded/bootstrap.sh --version "$TAG" --yes
           [[ "$("$HOME/.local/bin/workseed" version)" == "$VERSION_VALUE" ]]
+      - name: Publish validated release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release edit "$GITHUB_REF_NAME" --draft=false

@@ -38,7 +38,7 @@ ws_plan_tool_action() {
     elif [[ $source == diagnostic ]]; then
         status=skip
         action=report-only
-    elif [[ $source == component:desktop ]]; then
+    elif [[ $source == component:desktop && $WORKSEED_PLATFORM == macos && -d ${WORKSEED_APPLICATIONS_DIR:-/Applications}/Docker.app ]]; then
         status=warn
         action=repair-path
     elif [[ $source == - ]]; then

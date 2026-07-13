@@ -44,7 +44,10 @@ ws_runtime_install_pnpm() {
         temporary=$(mktemp)
         PNPM_HOME=${XDG_DATA_HOME:-$HOME/.local/share}/pnpm
         ENV=$temporary SHELL=/bin/sh PNPM_HOME=$PNPM_HOME \
-            ws_runtime_run_installer pnpm https://get.pnpm.io/install.sh
+            ws_runtime_run_installer pnpm https://get.pnpm.io/install.sh || {
+            rm -f "$temporary"
+            return 1
+        }
         rm -f "$temporary"
         PATH=$PNPM_HOME/bin:$PATH
         export PNPM_HOME PATH

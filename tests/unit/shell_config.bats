@@ -10,6 +10,12 @@ setup() {
     touch "$HOME/.bashrc"
 }
 
+@test "managed aliases preserve aliases defined earlier" {
+    run bash -c "shopt -s expand_aliases; alias ll='custom'; source '$REPO_ROOT/templates/shell/common.sh'; alias ll"
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"alias ll='custom'"* ]]
+}
+
 @test "rc block honors XDG_CONFIG_HOME" {
     run env WORKSEED_TEST_MODE=1 "$REPO_ROOT/workseed" apply --profile shell --yes
     [ "$status" -eq 0 ]

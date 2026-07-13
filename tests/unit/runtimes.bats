@@ -38,6 +38,16 @@ setup() {
     [[ "$output" == "${XDG_DATA_HOME:-$HOME/.local/share}/pnpm/bin:"* ]]
 }
 
+@test "pnpm standalone preserves installer failure" {
+    ws_runtime_run_installer() { return 42; }
+    export -f ws_runtime_run_installer
+
+    run ws_runtime_install_pnpm standalone
+
+    [ "$status" -eq 1 ]
+    [ ! -e "$HOME/.local/share/pnpm/bin/pnpm" ]
+}
+
 @test "node step installs fnm before lts and pnpm" {
     export WORKSEED_FORCE_MISSING=fnm,node,pnpm
     ws_runtime_install_fnm() {

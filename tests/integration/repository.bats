@@ -29,7 +29,7 @@ setup() { export REPO_ROOT="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)"; }
     [[ "$ci" == *"if: runner.os == 'macOS'"* ]]
     [[ "$ci" == *'run: make test-native'* ]]
     [[ "$ci" != *'actions/checkout@v4'* ]]
-    [[ "$ci" == *'actions/checkout@v7'* ]]
+    [[ "$ci" == *'actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7'* ]]
 }
 
 @test "ci applies the node profile on isolated Apple Silicon and Intel macOS runners" {
@@ -84,9 +84,12 @@ setup() { export REPO_ROOT="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)"; }
     [[ "$release" == *'workseed-${TAG}.tar.gz'* ]]
     [[ "$release" == *'sha256sum'* ]]
     [[ "$release" == *'VERSION'* ]]
-    [[ "$release" == *'actions/checkout@v7'* ]]
+    [[ "$release" == *'actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7'* ]]
+    [[ "$release" == *'--draft --generate-notes'* ]]
+    [[ "$release" == *'gh release download'* ]]
+    [[ "$release" == *'--draft=false'* ]]
     [[ "$release" == *'^v(0|[1-9][0-9]*)'* ]]
-    [[ "$release" == *'sh dist/bootstrap.sh --version "$TAG" --yes'* ]]
+    [[ "$release" == *'sh downloaded/bootstrap.sh --version "$TAG" --yes'* ]]
     [[ "$release" == *'"$HOME/.local/bin/workseed" version'* ]]
     [ "$(grep -c 'VERSION_VALUE=$(cat VERSION)' "$REPO_ROOT/.github/workflows/release.yml")" -eq 2 ]
 }

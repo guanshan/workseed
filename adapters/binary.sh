@@ -57,5 +57,7 @@ ws_binary_install_archive() {
     }
     mkdir -p "$(dirname "$destination")"
     install -m 0755 "$temporary/$member" "$destination"
+    local result=$?
     rm -rf "$temporary"
+    return "$result"
 }

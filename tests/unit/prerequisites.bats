@@ -30,3 +30,10 @@ setup() {
     run env PATH="$BATS_TEST_TMPDIR/mock:$PATH" WORKSEED_SKIP_PREREQUISITES=0 WORKSEED_DIAGNOSTICS_OFFLINE=1 "$REPO_ROOT/workseed" plan --profile base
     [ "$status" -eq 0 ]
 }
+
+@test "macOS install plan is blocked when Homebrew is unavailable" {
+    run env PATH=/usr/bin:/bin WORKSEED_PLATFORM=macos WORKSEED_DISTRO=macos \
+        /bin/bash -c 'source "$1/steps/prerequisites.sh"; ws_diagnostics_network(){ printf "done\\tok\\n"; }; export -f ws_diagnostics_network; ws_prerequisites_check $'"'"'install\tgit\tinstall\tgit\tno\tnote'"'"'' _ "$REPO_ROOT"
+    [ "$status" -eq 1 ]
+    [[ "$output" == *'Homebrew unavailable'* ]]
+}

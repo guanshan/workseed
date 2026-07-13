@@ -2,6 +2,9 @@
 ws_restore_run() {
     ws_plan_cmd_parse restore "$@"
     local run_dir=${WORKSEED_ARG_RUN:-} target backup before after current failed=0
+    if ((WORKSEED_ARG_RUN_SET)); then
+        [[ -n $WORKSEED_ARG_RUN ]] || ws_error_usage "--run requires a non-empty value"
+    fi
     if [[ -n $run_dir ]]; then
         [[ $run_dir =~ ^[0-9]{8}T[0-9]{6}Z-[0-9]+$ ]] || ws_error_usage "invalid run id"
         run_dir=$(ws_state_root)/runs/$run_dir

@@ -22,19 +22,34 @@ ws_shell_config_update_rc() {
         rm -f "$tmp"
         return 0
     fi
-    ws_state_backup "$target"
-    mv "$tmp" "$target"
-    ws_state_record_after "$target"
+    ws_state_backup "$target" || {
+        rm -f "$tmp"
+        return 1
+    }
+    mv "$tmp" "$target" || return 1
+    ws_state_record_after "$target" || {
+        ws_state_rollback "$target"
+        return 1
+    }
 }
 
 ws_shell_config_install_file() {
     local source=$1 target=$2 temporary
     [[ -f $target ]] && cmp -s "$source" "$target" && return 0
-    ws_state_backup "$target"
     temporary=$(mktemp "${target}.workseed.XXXXXX")
-    cp "$source" "$temporary"
-    mv "$temporary" "$target"
-    ws_state_record_after "$target"
+    cp "$source" "$temporary" || {
+        rm -f "$temporary"
+        return 1
+    }
+    ws_state_backup "$target" || {
+        rm -f "$temporary"
+        return 1
+    }
+    mv "$temporary" "$target" || return 1
+    ws_state_record_after "$target" || {
+        ws_state_rollback "$target"
+        return 1
+    }
 }
 
 ws_shell_config_plan() {

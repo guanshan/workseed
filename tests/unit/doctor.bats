@@ -28,3 +28,10 @@ setup() {
     [ "$status" -eq 0 ]
     [[ "$output" == *'WARN'*lock* ]]
 }
+
+@test "JSON escaping handles all external control characters" {
+    source "$REPO_ROOT/lib/output.sh"
+    escaped=$(ws_output_json_escape $'tab\treturn\rcontrol\x01')
+
+    printf '"%s"' "$escaped" | python3 -c 'import json,sys; assert json.load(sys.stdin) == "tab\treturn\rcontrol\x01"'
+}

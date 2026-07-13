@@ -75,3 +75,17 @@ setup() {
     [ "$status" -eq 1 ]
     [[ "$output" == *'checksum mismatch'* ]]
 }
+
+@test "binary release preserves installation substep failure" {
+    printf payload >"$BATS_TEST_TMPDIR/asset"
+    sum=$(ws_binary_checksum "$BATS_TEST_TMPDIR/asset")
+    ws_binary_download() { cp "$BATS_TEST_TMPDIR/asset" "$2"; }
+    ws_binary_release_row() { printf 'demo\tlinux\tx86_64\towner/repo\tv1\tasset\traw\tasset\tdemo\t%s\n' "$sum"; }
+    ws_binary_install_file() { return 73; }
+    export -f ws_binary_download ws_binary_release_row ws_binary_install_file
+
+    run ws_binary_release_install demo linux x86_64
+
+    [ "$status" -eq 1 ]
+    [ -z "${WORKSEED_BINARY_VERSION:-}" ]
+}

@@ -20,7 +20,7 @@ ws_git_config_plan() {
 }
 
 ws_git_config_apply() {
-    local mode=${1:-prompt} noninteractive=${2:-0} target=$HOME/.gitconfig pager filter
+    local mode=${1:-prompt} noninteractive=${2:-0} target=$HOME/.gitconfig pager filter temporary
     [[ $mode == disable ]] && return 0
     if [[ $mode == prompt ]]; then
         if ((noninteractive)) || [[ ! -t 0 || -n ${CI:-} ]]; then
@@ -40,9 +40,32 @@ ws_git_config_apply() {
         ws_output_status KEEP "existing Git pager configuration preserved"
         return 0
     fi
-    ws_state_backup "$target"
-    git config --global core.pager delta || return 1
-    git config --global interactive.diffFilter 'delta --color-only' || return 1
-    git config --global delta.navigate true || return 1
-    ws_state_record_after "$target"
+    temporary=$(mktemp "${target}.workseed.XXXXXX") || return 1
+    if [[ -f $target ]]; then
+        cp -p "$target" "$temporary" || {
+            rm -f "$temporary"
+            return 1
+        }
+    fi
+    git config --file "$temporary" core.pager delta || {
+        rm -f "$temporary"
+        return 1
+    }
+    git config --file "$temporary" interactive.diffFilter 'delta --color-only' || {
+        rm -f "$temporary"
+        return 1
+    }
+    git config --file "$temporary" delta.navigate true || {
+        rm -f "$temporary"
+        return 1
+    }
+    ws_state_backup "$target" || {
+        rm -f "$temporary"
+        return 1
+    }
+    mv "$temporary" "$target" || return 1
+    ws_state_record_after "$target" || {
+        ws_state_rollback "$target"
+        return 1
+    }
 }

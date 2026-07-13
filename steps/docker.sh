@@ -31,9 +31,27 @@ ws_docker_prepare() {
     ws_docker_repo_prepare "$platform" "$distro"
 }
 
+ws_docker_repair_macos_path() {
+    local resources=${WORKSEED_APPLICATIONS_DIR:-/Applications}/Docker.app/Contents/Resources
+    local bin_dir=$HOME/.local/bin plugin_dir=$HOME/.docker/cli-plugins plugin
+    [[ -x $resources/bin/docker ]] || return 1
+    mkdir -p "$bin_dir" "$plugin_dir" || return 1
+    ln -sfn "$resources/bin/docker" "$bin_dir/docker" || return 1
+    for plugin in docker-compose docker-buildx; do
+        [[ -x $resources/cli-plugins/$plugin ]] || return 1
+        ln -sfn "$resources/cli-plugins/$plugin" "$plugin_dir/$plugin" || return 1
+    done
+    PATH=$bin_dir:$PATH
+    export PATH
+}
+
 ws_docker_apply() {
     local platform=$1 distro=$2 start_service=${3:-yes} state
     state=$(ws_docker_probe)
+    if [[ $platform == macos && ($state == missing || $state == broken-cli || $state == missing-compose || $state == missing-buildx) && -d ${WORKSEED_APPLICATIONS_DIR:-/Applications}/Docker.app ]]; then
+        ws_docker_repair_macos_path || return 1
+        state=$(ws_docker_probe)
+    fi
     case "$state" in
         healthy) ws_output_status KEEP "Docker CLI, Compose, and daemon are healthy" ;;
         daemon-stopped)

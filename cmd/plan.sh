@@ -4,6 +4,7 @@ ws_plan_cmd_parse() {
     local mode=$1
     shift
     WORKSEED_ARG_PROFILE='' WORKSEED_ARG_CONFIG='' WORKSEED_ARG_JSON=0 WORKSEED_ARG_YES=0 WORKSEED_ARG_RUN=''
+    WORKSEED_ARG_PROFILE_SET=0 WORKSEED_ARG_CONFIG_SET=0 WORKSEED_ARG_RUN_SET=0
     while (($#)); do
         case "$1" in
             --profile | --config | --run)
@@ -11,6 +12,7 @@ ws_plan_cmd_parse() {
                 case "$mode:$1" in plan:--profile | plan:--config | apply:--profile | apply:--config | restore:--run) ;; *) ws_error_usage "$1 is not valid for $mode" ;; esac
                 printf -v "WORKSEED_ARG_${1#--}" '%s' "$2" 2>/dev/null || true
                 case "$1" in --profile) WORKSEED_ARG_PROFILE=$2 ;; --config) WORKSEED_ARG_CONFIG=$2 ;; --run) WORKSEED_ARG_RUN=$2 ;; esac
+                case "$1" in --profile) WORKSEED_ARG_PROFILE_SET=1 ;; --config) WORKSEED_ARG_CONFIG_SET=1 ;; --run) WORKSEED_ARG_RUN_SET=1 ;; esac
                 shift
                 ;;
             --json)
@@ -28,6 +30,12 @@ ws_plan_cmd_parse() {
 }
 
 ws_plan_cmd_prepare() {
+    if ((WORKSEED_ARG_CONFIG_SET)); then
+        [[ -n $WORKSEED_ARG_CONFIG && -f $WORKSEED_ARG_CONFIG ]] || ws_error_usage "configuration file not found"
+    fi
+    if ((WORKSEED_ARG_PROFILE_SET)); then
+        [[ -n $WORKSEED_ARG_PROFILE ]] || ws_error_usage "--profile requires a non-empty value"
+    fi
     ws_config_load "$WORKSEED_ARG_CONFIG" || ws_error_usage "invalid configuration"
     ws_platform_detect
     if [[ $WORKSEED_PLATFORM == unknown || $WORKSEED_ARCH == unknown || ($WORKSEED_PLATFORM == linux && $WORKSEED_DISTRO == unknown) ]] || ! ws_platform_supported; then

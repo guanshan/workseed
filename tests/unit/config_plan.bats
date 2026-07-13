@@ -66,3 +66,19 @@ assert vim["source"] == "-"
 assert vim["sudo"] is False
 '
 }
+
+@test "explicit missing config and empty profile fail closed" {
+    run "$REPO_ROOT/workseed" plan --config "$HOME/missing.conf"
+    [ "$status" -eq 2 ]
+    [[ "$output" == *'configuration file not found'* ]]
+
+    run "$REPO_ROOT/workseed" plan --profile ''
+    [ "$status" -eq 2 ]
+    [[ "$output" == *'non-empty value'* ]]
+}
+
+@test "explicit empty restore run does not select latest run" {
+    run "$REPO_ROOT/workseed" restore --run '' --yes
+    [ "$status" -eq 2 ]
+    [[ "$output" == *'non-empty value'* ]]
+}

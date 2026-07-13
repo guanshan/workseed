@@ -19,7 +19,7 @@ ws_prerequisites_check() {
         printf 'sudo: command unavailable\n'
         return 1
     fi
-    if grep -q $'\tyes\t' <<<"$plan"; then
+    if [[ $WORKSEED_PLATFORM == macos ]] || grep -q $'\tyes\t' <<<"$plan"; then
         case "$WORKSEED_DISTRO" in
             macos) command -v brew >/dev/null 2>&1 || {
                 printf 'package-manager: Homebrew unavailable\n'

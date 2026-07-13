@@ -17,7 +17,7 @@ jobs:
         os: [ubuntu-22.04, ubuntu-24.04, macos-14, macos-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
       - name: Install test tools
         shell: bash
         run: |
@@ -57,7 +57,7 @@ jobs:
       matrix:
         image: [debian:12, debian:13, fedora:43, fedora:44, rockylinux:9]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
       - name: Platform smoke test
         run: |
           docker run --rm -v "$PWD:/workseed:ro" "${{ matrix.image }}" /bin/bash -c '
@@ -74,7 +74,7 @@ jobs:
         os: [macos-14, macos-15-intel]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
       - name: Apply Node profile in isolated directories
         shell: bash
         env:
@@ -114,7 +114,7 @@ jobs:
       SHFMT_VERSION: 3.13.1
       SHFMT_SHA256: 32d92acaa5cd8abb29fc49dac123dc412442d5713967819d8af2c29f1b3857c7
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
       - name: Install test tools
         run: |
           git clone --depth 1 --branch "v${BATS_VERSION}" https://github.com/bats-core/bats-core.git "$RUNNER_TEMP/bats"

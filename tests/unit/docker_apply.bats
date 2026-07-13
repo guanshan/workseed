@@ -54,3 +54,32 @@ setup() {
     [ "$status" -eq 0 ]
     [ "$output" = 'linux:rhel' ]
 }
+
+@test "macOS Docker Desktop repair installs CLI and plugin links" {
+    export HOME="$BATS_TEST_TMPDIR/home"
+    export WORKSEED_APPLICATIONS_DIR="$BATS_TEST_TMPDIR/Applications"
+    resources="$WORKSEED_APPLICATIONS_DIR/Docker.app/Contents/Resources"
+    mkdir -p "$resources/bin" "$resources/cli-plugins" "$HOME" "$BATS_TEST_TMPDIR/broken-path"
+    printf '#!/bin/sh\nexit 1\n' >"$BATS_TEST_TMPDIR/broken-path/docker"
+    chmod +x "$BATS_TEST_TMPDIR/broken-path/docker"
+    export PATH="$BATS_TEST_TMPDIR/broken-path:$PATH"
+    cat >"$resources/bin/docker" <<'SH'
+#!/bin/sh
+case "$*" in
+  --version) exit 0 ;;
+  info) exit 0 ;;
+  'compose version') "$HOME/.docker/cli-plugins/docker-compose" ;;
+  'buildx version') "$HOME/.docker/cli-plugins/docker-buildx" ;;
+esac
+SH
+    printf '#!/bin/sh\nexit 0\n' >"$resources/cli-plugins/docker-compose"
+    printf '#!/bin/sh\nexit 0\n' >"$resources/cli-plugins/docker-buildx"
+    chmod +x "$resources/bin/docker" "$resources/cli-plugins/"*
+
+    run ws_docker_apply macos macos yes
+
+    [ "$status" -eq 0 ]
+    [ -L "$HOME/.local/bin/docker" ]
+    [ -L "$HOME/.docker/cli-plugins/docker-compose" ]
+    [ -L "$HOME/.docker/cli-plugins/docker-buildx" ]
+}

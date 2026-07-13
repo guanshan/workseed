@@ -75,8 +75,14 @@ ws_apply_run() {
         return 1
     }
     trap ws_lock_release EXIT
-    ws_state_run_create
-    printf '%s\n' "$WORKSEED_PLAN" >"$WORKSEED_RUN_DIR/plan.tsv"
+    ws_state_run_create || {
+        ws_output_status FAIL "cannot create run state"
+        return 1
+    }
+    printf '%s\n' "$WORKSEED_PLAN" >"$WORKSEED_RUN_DIR/plan.tsv" || {
+        ws_output_status FAIL "cannot record plan"
+        return 1
+    }
     local profiles=${WORKSEED_ARG_PROFILE:-$WORKSEED_CONFIG_PROFILES}
     WORKSEED_APPLY_FAILURES=0
     if [[ ${WORKSEED_TEST_MODE:-0} == 1 ]]; then ws_apply_config_steps "$profiles"; else ws_apply_system_steps "$profiles"; fi

@@ -26,9 +26,9 @@ ws_binary_release_install() {
     }
     destination=$HOME/.local/bin/$command
     if [[ $format == raw ]]; then
-        ws_binary_install_file "$name" "$payload" "$digest" "$destination"
+        ws_binary_install_file "$name" "$payload" "$digest" "$destination" || return 1
     else
-        ws_binary_install_archive "$payload" "$format" "$member" "$destination"
+        ws_binary_install_archive "$payload" "$format" "$member" "$destination" || return 1
     fi
     WORKSEED_BINARY_VERSION=$tag
     WORKSEED_BINARY_SOURCE=https://github.com/$repository/releases/download/$tag/$asset

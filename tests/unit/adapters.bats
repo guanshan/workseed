@@ -28,6 +28,17 @@ setup() {
     [ -x "$HOME/bin/demo" ]
 }
 
+@test "archive install preserves install failure" {
+    printf payload >"$BATS_TEST_TMPDIR/asset"
+    install() { return 73; }
+    export -f install
+
+    run ws_binary_install_archive "$BATS_TEST_TMPDIR/asset" raw tool "$HOME/bin/tool"
+
+    [ "$status" -eq 73 ]
+    [ ! -e "$HOME/bin/tool" ]
+}
+
 @test "docker stopped daemon is warn and never install" {
     cat >"$BATS_TEST_TMPDIR/mock/docker" <<'SH'
 #!/bin/sh

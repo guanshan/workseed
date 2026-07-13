@@ -27,11 +27,17 @@ ws_vim_config_apply() {
     [[ -r $source && $source != "$target" ]] || return 1
     [[ $mode == copy && -f $target ]] && cmp -s "$source" "$target" && return 0
     [[ $mode == symlink && -L $target && $(readlink "$target") == "$source" ]] && return 0
-    ws_state_backup "$target"
+    ws_state_backup "$target" || return 1
     case "$mode" in
         copy) cp "$source" "$target" ;;
         symlink) ln -sfn "$source" "$target" ;;
         *) return 1 ;;
-    esac
-    ws_state_record_after "$target"
+    esac || {
+        ws_state_rollback "$target"
+        return 1
+    }
+    ws_state_record_after "$target" || {
+        ws_state_rollback "$target"
+        return 1
+    }
 }

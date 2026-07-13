@@ -36,6 +36,16 @@ setup() {
     [ -f "$WORKSEED_RUN_DIR/checksums.tsv" ]
 }
 
+@test "failed after-checksum recording can restore the before image" {
+    printf before >"$HOME/file"
+    ws_state_backup "$HOME/file"
+    printf after >"$HOME/file"
+
+    ws_state_rollback "$HOME/file"
+
+    [ "$(cat "$HOME/file")" = before ]
+}
+
 @test "apply result records scoped steps and final summary" {
     export XDG_RUNTIME_DIR="$BATS_TEST_TMPDIR/runtime"
     export WORKSEED_OS_RELEASE="$REPO_ROOT/tests/fixtures/ubuntu-22.04-os-release"
@@ -46,4 +56,19 @@ setup() {
     grep -q $'^done\tvim-config' "$latest/result.tsv"
     grep -q $'^done\tgit-config' "$latest/result.tsv"
     grep -q $'^done\tapply' "$latest/result.tsv"
+}
+
+@test "apply stops before configuration when run state cannot be created" {
+    export XDG_RUNTIME_DIR="$BATS_TEST_TMPDIR/runtime"
+    export XDG_STATE_HOME=/proc/workseed-state-test
+    export XDG_CONFIG_HOME="$HOME/config"
+    export WORKSEED_OS_RELEASE="$REPO_ROOT/tests/fixtures/ubuntu-22.04-os-release"
+    export WORKSEED_SKIP_PREREQUISITES=1
+    mkdir -p "$XDG_RUNTIME_DIR"
+
+    run env WORKSEED_TEST_MODE=1 "$REPO_ROOT/workseed" apply --profile shell --yes
+
+    [ "$status" -eq 1 ]
+    [[ "$output" == *'cannot create run state'* ]]
+    [ ! -e "$XDG_CONFIG_HOME/workseed/shell/common.sh" ]
 }
