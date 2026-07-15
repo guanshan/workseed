@@ -102,6 +102,7 @@ sudo 仅用于系统包管理器和确实需要系统权限的步骤。不得执
 | Debian | 12 | APT | x86_64、arm64 | P0 |
 | Fedora | 当前版本及前一个仍受支持版本 | DNF | x86_64、arm64 | P0 |
 | RHEL 及兼容发行版 | 9 | DNF | x86_64、arm64 | P1；受仓库可用性限制 |
+| TencentOS Server | 4 | DNF | x86_64、arm64 | P1；使用发行版软件源 |
 
 平台识别不能只读取 `uname`。Linux 必须读取 `/etc/os-release`，使用 `ID` 和 `ID_LIKE` 选择适配器。无法确定发行版时，`doctor` 可以运行，`apply` 必须拒绝修改系统。
 

@@ -5,6 +5,7 @@ ws_docker_repo_privileged() {
 ws_docker_repo_prepare() {
     local platform=$1 distro=$2
     if [[ $platform == macos ]]; then return 0; fi
+    if [[ ${WORKSEED_OS_ID:-} == tencentos ]]; then return 0; fi
     case "$distro" in
         ubuntu | debian) ws_docker_repo_apt "$distro" ;;
         fedora | rhel) ws_docker_repo_dnf "$distro" ;;

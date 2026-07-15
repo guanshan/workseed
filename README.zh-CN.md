@@ -8,11 +8,11 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-Workseed 用于初始化 macOS、Ubuntu / Debian 和 Fedora / RHEL 开发环境。它安装缺失的开发工具，并安全补充 Shell 配置；已安装且运行正常的工具会被保留，不会升级。Workseed 不负责持续更新已安装的软件。
+Workseed 用于初始化 macOS、Ubuntu / Debian、Fedora / RHEL 和 TencentOS Server 开发环境。它安装缺失的开发工具，并安全补充 Shell 配置；已安装且运行正常的工具会被保留，不会升级。Workseed 不负责持续更新已安装的软件。
 
 ## 运行条件
 
-bootstrap 入口需要 POSIX `sh`、HTTPS CA 证书、DNS 与网络连接，以及 curl 或 wget。主引擎需要 Bash 4.4 或更高版本。macOS 最低版本为 14，并需要 Xcode Command Line Tools；Linux 支持 Ubuntu 22.04、Debian 12、当前及前一个仍受支持的 Fedora 版本，以及 RHEL 兼容版本 9。
+bootstrap 入口需要 POSIX `sh`、HTTPS CA 证书、DNS 与网络连接，以及 curl 或 wget。主引擎需要 Bash 4.4 或更高版本。macOS 最低版本为 14，并需要 Xcode Command Line Tools；Linux 支持 Ubuntu 22.04、Debian 12、当前及前一个仍受支持的 Fedora 版本、RHEL 兼容版本 9，以及 TencentOS Server 4。
 
 ## 安装
 

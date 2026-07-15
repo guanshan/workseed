@@ -8,7 +8,7 @@ ws_platform_normalize_arch() {
 }
 
 ws_platform_detect() {
-    WORKSEED_PLATFORM=unknown WORKSEED_DISTRO=unknown WORKSEED_VERSION_ID=unknown
+    WORKSEED_PLATFORM=unknown WORKSEED_DISTRO=unknown WORKSEED_OS_ID=unknown WORKSEED_VERSION_ID=unknown
     case "${WORKSEED_TEST_UNAME_S:-$(uname -s)}" in
         Darwin)
             WORKSEED_PLATFORM=macos
@@ -26,11 +26,12 @@ ws_platform_detect() {
                     [[ $key == ID_LIKE ]] && id_like=$value
                     [[ $key == VERSION_ID ]] && version_id=$value
                 done <"${WORKSEED_OS_RELEASE:-/etc/os-release}"
+                WORKSEED_OS_ID=${id:-unknown}
                 case "$id" in
                     ubuntu) WORKSEED_DISTRO=ubuntu ;;
                     debian) WORKSEED_DISTRO=debian ;;
                     fedora) WORKSEED_DISTRO=fedora ;;
-                    rhel | centos | rocky | almalinux) WORKSEED_DISTRO=rhel ;;
+                    rhel | centos | rocky | almalinux | tencentos) WORKSEED_DISTRO=rhel ;;
                     *)
                         case " $id_like " in
                             *rhel* | *centos*) WORKSEED_DISTRO=rhel ;;
@@ -44,7 +45,7 @@ ws_platform_detect() {
             ;;
     esac
     WORKSEED_ARCH=$(ws_platform_normalize_arch "$(uname -m)") || WORKSEED_ARCH=unknown
-    export WORKSEED_PLATFORM WORKSEED_DISTRO WORKSEED_ARCH WORKSEED_VERSION_ID
+    export WORKSEED_PLATFORM WORKSEED_DISTRO WORKSEED_OS_ID WORKSEED_ARCH WORKSEED_VERSION_ID
 }
 
 ws_platform_supported() {
@@ -55,7 +56,9 @@ ws_platform_supported() {
         ubuntu) ((major >= 22)) ;;
         debian) ((major >= 12)) ;;
         fedora) ((major == 43 || major == 44)) ;;
-        rhel) ((major == 9)) ;;
+        rhel)
+            if [[ $WORKSEED_OS_ID == tencentos ]]; then ((major == 4)); else ((major == 9)); fi
+            ;;
         *) return 1 ;;
     esac
 }

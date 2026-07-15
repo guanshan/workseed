@@ -57,6 +57,18 @@ setup() {
     [ "$status" -eq 0 ]
 }
 
+@test "TencentOS Server 4 is recognized as a supported DNF platform" {
+    printf 'ID=tencentos\nID_LIKE=tencentos\nVERSION_ID=4.4\n' >"$HOME/os-release"
+    run env WORKSEED_OS_RELEASE="$HOME/os-release" "$REPO_ROOT/workseed" plan --profile personal
+    [ "$status" -eq 0 ]
+}
+
+@test "TencentOS Server 3 remains below the supported version" {
+    printf 'ID=tencentos\nID_LIKE="rhel fedora centos"\nVERSION_ID=3.3\n' >"$HOME/os-release"
+    run env WORKSEED_OS_RELEASE="$HOME/os-release" "$REPO_ROOT/workseed" plan --profile personal
+    [ "$status" -eq 3 ]
+}
+
 @test "json flag on unsupported command is usage error" {
     run "$REPO_ROOT/workseed" list-tools --json
     [ "$status" -eq 2 ]

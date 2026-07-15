@@ -26,3 +26,14 @@ setup() {
     [ "$status" -eq 1 ]
     [ -z "$output" ]
 }
+
+@test "TencentOS uses configured distribution repositories" {
+    export WORKSEED_OS_ID=tencentos
+    ws_docker_repo_dnf() { printf 'external-repository-called\n'; }
+    export -f ws_docker_repo_dnf
+
+    run ws_docker_repo_prepare linux rhel
+
+    [ "$status" -eq 0 ]
+    [ -z "$output" ]
+}

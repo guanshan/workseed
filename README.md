@@ -8,11 +8,11 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-Workseed bootstraps a consistent development environment on macOS, Ubuntu/Debian, and Fedora/RHEL. It installs missing developer tools and safely adds shell configuration; healthy existing tools are preserved and never upgraded. Workseed does not continuously update installed software.
+Workseed bootstraps a consistent development environment on macOS, Ubuntu/Debian, Fedora/RHEL, and TencentOS Server. It installs missing developer tools and safely adds shell configuration; healthy existing tools are preserved and never upgraded. Workseed does not continuously update installed software.
 
 ## Requirements
 
-The bootstrap path requires POSIX `sh`, HTTPS CA certificates, DNS/network access, and either curl or wget. The engine requires Bash 4.4+. macOS requires 14+ and Xcode Command Line Tools; Linux support starts at Ubuntu 22.04, Debian 12, Fedora's current/previous supported release, and RHEL-compatible 9.
+The bootstrap path requires POSIX `sh`, HTTPS CA certificates, DNS/network access, and either curl or wget. The engine requires Bash 4.4+. macOS requires 14+ and Xcode Command Line Tools; Linux support starts at Ubuntu 22.04, Debian 12, Fedora's current/previous supported release, RHEL-compatible 9, and TencentOS Server 4.
 
 ## Install
 
