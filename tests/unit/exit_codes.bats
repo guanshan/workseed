@@ -95,3 +95,11 @@ setup() {
     run "$REPO_ROOT/workseed" list-tools --platform windows
     [ "$status" -eq 2 ]
 }
+
+@test "list-tools reports TencentOS source overrides" {
+    run "$REPO_ROOT/workseed" list-tools --profile shell --platform tencentos
+    [ "$status" -eq 0 ]
+    [[ "$output" == *$'bat\tshell\tbinary:bat'* ]]
+    [[ "$output" == *$'direnv\tshell\tbinary:direnv'* ]]
+    [[ "$output" == *$'hyperfine\tshell\tbinary:hyperfine'* ]]
+}

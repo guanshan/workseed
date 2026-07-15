@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 ws_list_tools_run() {
-    local profiles profile platform='' tool package preset='' profile_set=0 preset_set=0 resolved
+    local profiles profile platform='' os_id='' tool package preset='' profile_set=0 preset_set=0 resolved
     while (($#)); do
         case "$1" in
             --profile)
@@ -21,6 +21,7 @@ ws_list_tools_run() {
                     macos) platform=macos ;;
                     ubuntu | debian) platform=apt ;;
                     fedora | rhel) platform=dnf ;;
+                    tencentos) platform=dnf os_id=tencentos ;;
                     *) ws_error_usage "invalid platform: $2" ;;
                 esac
                 shift
@@ -39,7 +40,7 @@ ws_list_tools_run() {
     resolved=$(ws_manifest_profiles "$profiles") || ws_error_usage "invalid profile or tool"
     while IFS= read -r tool; do
         profile=$(ws_manifest_field "$tool" profile)
-        package=$(ws_manifest_field "$tool" "${platform:-command}")
+        package=$(ws_manifest_source "$tool" "${platform:-command}" "$os_id")
         printf '%s\t%s\t%s\n' "$tool" "$profile" "$package"
     done <<<"$resolved"
 }

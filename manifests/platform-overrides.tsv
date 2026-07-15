@@ -1,0 +1,4 @@
+name	os_id	source
+bat	tencentos	binary:bat
+direnv	tencentos	binary:direnv
+hyperfine	tencentos	binary:hyperfine

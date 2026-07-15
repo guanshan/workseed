@@ -1,0 +1,4 @@
+NAME="TencentOS Server"
+ID=tencentos
+ID_LIKE=tencentos
+VERSION_ID=4.4

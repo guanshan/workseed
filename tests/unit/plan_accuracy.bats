@@ -25,6 +25,21 @@ setup() {
     [[ "$output" == *$'install\teza\tinstall\tbinary:eza'*'version=v0.23.5'* ]]
 }
 
+@test "TencentOS uses binary fallbacks for packages absent from its repositories" {
+    printf '#!/bin/sh\ncase "$*" in --version|info) exit 0;; "compose version"|"buildx version") exit 1;; esac\n' \
+        >"$BATS_TEST_TMPDIR/mock/docker"
+    chmod +x "$BATS_TEST_TMPDIR/mock/docker"
+    run env WORKSEED_OS_RELEASE="$REPO_ROOT/tests/fixtures/tencentos-4.4-os-release" \
+        WORKSEED_FORCE_MISSING=bat,direnv,hyperfine \
+        WORKSEED_SKIP_PREREQUISITES=1 "$REPO_ROOT/workseed" plan --profile shell,containers
+    [ "$status" -eq 0 ]
+    [[ "$output" == *$'install\tbat\tinstall\tbinary:bat'*'version=v0.26.1'* ]]
+    [[ "$output" == *$'install\tdirenv\tinstall\tbinary:direnv'*'version=v2.37.1'* ]]
+    [[ "$output" == *$'install\thyperfine\tinstall\tbinary:hyperfine'*'version=v1.20.0'* ]]
+    [[ "$output" == *$'install\tcompose\tinstall\tdocker-compose-plugin'* ]]
+    [[ "$output" == *$'install\tbuildx\tinstall\tdocker-buildx-plugin'* ]]
+}
+
 @test "docker compose probe invokes compose version" {
     printf '#!/bin/sh\ncase "$*" in --version) exit 0;; "compose version") exit 1;; "buildx version") exit 0;; esac\n' >"$BATS_TEST_TMPDIR/mock/docker"
     chmod +x "$BATS_TEST_TMPDIR/mock/docker"

@@ -35,6 +35,16 @@ ws_manifest_field() {
     awk -F '\t' -v n="$name" -v f="$field" 'NR==1 {for(i=1;i<=NF;i++) if($i==f)c=i; next} $1==n {print $c; exit}' "$WORKSEED_ROOT/manifests/tools.tsv"
 }
 
+ws_manifest_source() {
+    local name=$1 field=$2 os_id=${3:-} source=''
+    if [[ -n $os_id ]]; then
+        source=$(awk -F '\t' -v n="$name" -v o="$os_id" 'NR>1 && $1==n && $2==o {print $3; exit}' \
+            "$WORKSEED_ROOT/manifests/platform-overrides.tsv")
+    fi
+    [[ -n $source ]] || source=$(ws_manifest_field "$name" "$field")
+    printf '%s\n' "$source"
+}
+
 ws_manifest_binary_tag() {
     local name=$1 platform=$2 arch=$3
     awk -F '\t' -v n="$name" -v p="$platform" -v a="$arch" 'NR>1&&$1==n&&$2==p&&$3==a{print $5;exit}' "$WORKSEED_ROOT/manifests/binaries.tsv"

@@ -1,4 +1,10 @@
 name	platform	arch	repository	tag	asset	format	member	command	sha256
+bat	linux	x86_64	sharkdp/bat	v0.26.1	bat-v0.26.1-x86_64-unknown-linux-gnu.tar.gz	tar.gz	bat-v0.26.1-x86_64-unknown-linux-gnu/bat	bat	726f04c8f576a7fd18b7634f1bbf2f915c43494c1c0f013baa3287edb0d5a2a3
+bat	linux	arm64	sharkdp/bat	v0.26.1	bat-v0.26.1-aarch64-unknown-linux-gnu.tar.gz	tar.gz	bat-v0.26.1-aarch64-unknown-linux-gnu/bat	bat	422eb73e11c854fddd99f5ca8461c2f1d6e6dce0a2a8c3d5daade5ffcb6564aa
+direnv	linux	x86_64	direnv/direnv	v2.37.1	direnv.linux-amd64	raw	direnv.linux-amd64	direnv	1f1b93dd6f38523fde26dfac96151ef9d31a374e3005cd3345fb93555ae0c9b5
+direnv	linux	arm64	direnv/direnv	v2.37.1	direnv.linux-arm64	raw	direnv.linux-arm64	direnv	2a9cef8d73521d6a3ec3f2871c4b747b8c4cc038628c1b57a7efa42b393a2d82
+hyperfine	linux	x86_64	sharkdp/hyperfine	v1.20.0	hyperfine-v1.20.0-x86_64-unknown-linux-gnu.tar.gz	tar.gz	hyperfine-v1.20.0-x86_64-unknown-linux-gnu/hyperfine	hyperfine	63ad53934062118f5b0be11785e0bb1603d4b91667d1921f2fd8df9a8712040a
+hyperfine	linux	arm64	sharkdp/hyperfine	v1.20.0	hyperfine-v1.20.0-aarch64-unknown-linux-gnu.tar.gz	tar.gz	hyperfine-v1.20.0-aarch64-unknown-linux-gnu/hyperfine	hyperfine	90875cb1db7a1d797c311174d061728361e58fc70e3b62262a00635ac3b1997c
 eza	linux	x86_64	eza-community/eza	v0.23.5	eza_x86_64-unknown-linux-gnu.tar.gz	tar.gz	eza	eza	35c70c5c43c29108075e58b893234c67ef585f0b53a7eaf8e9e7d4eec9f339b4
 eza	linux	arm64	eza-community/eza	v0.23.5	eza_aarch64-unknown-linux-gnu.tar.gz	tar.gz	eza	eza	40b87ae8628aa2ff0f0d2dc24ab52f689631366385c3da630bae745671fd71ec
 git-delta	linux	x86_64	dandavison/delta	0.19.2	delta-0.19.2-x86_64-unknown-linux-gnu.tar.gz	tar.gz	delta-0.19.2-x86_64-unknown-linux-gnu/delta	delta	8e695c5f586a8c53d6c3b01be0b4a422ed218bfed2a56191caebe373a1c18ab2

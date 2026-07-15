@@ -65,7 +65,7 @@ ws_plan_generate() {
     fi
     while IFS= read -r tool; do
         command=$(ws_manifest_field "$tool" command)
-        source=$(ws_manifest_field "$tool" "$platform_field")
+        source=$(ws_manifest_source "$tool" "$platform_field" "${WORKSEED_OS_ID:-}")
         IFS=$'\t' read -r status action source command < <(ws_plan_tool_action "$tool" "$source" "$command")
         needs_sudo=no
         [[ $status == install && $source != - && $source != binary:* && $source != font:* && $source != runtime:* && $source != bundled:* && $source != diagnostic && $platform_field != macos ]] && needs_sudo=yes

@@ -6,15 +6,28 @@ setup() {
     export HOME="$BATS_TEST_TMPDIR/home"
     export XDG_CACHE_HOME="$HOME/.cache"
     mkdir -p "$HOME"
+    source "$REPO_ROOT/lib/manifest.sh"
     source "$REPO_ROOT/lib/output.sh"
     source "$REPO_ROOT/adapters/binary_release.sh"
     source "$REPO_ROOT/steps/binaries.sh"
 }
 
 @test "every binary fallback has both linux architectures" {
-    for tool in eza git-delta duf dust procs shfmt yq tlrc starship; do
+    for tool in bat direnv hyperfine eza git-delta duf dust procs shfmt yq tlrc starship; do
         [ "$(awk -F '\t' -v t="$tool" 'NR>1 && $1==t && $2=="linux" {n++} END{print n+0}' "$REPO_ROOT/manifests/binaries.tsv")" -eq 2 ]
     done
+}
+
+@test "platform override manifest has a valid schema and known tools" {
+    header=$(head -n1 "$REPO_ROOT/manifests/platform-overrides.tsv")
+    [ "$header" = $'name\tos_id\tsource' ]
+    run awk -F '\t' 'NF != 3 || (NR > 1 && ($1 == "" || $2 == "" || $3 == "")) {print NR; bad=1} END{exit bad}' \
+        "$REPO_ROOT/manifests/platform-overrides.tsv"
+    [ "$status" -eq 0 ]
+    while IFS=$'\t' read -r tool _os_id _source; do
+        [ "$tool" = name ] && continue
+        [ -n "$(ws_manifest_field "$tool" profile)" ]
+    done <"$REPO_ROOT/manifests/platform-overrides.tsv"
 }
 
 @test "font manifest pins a SHA-256 for every asset" {
